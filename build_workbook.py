@@ -39,25 +39,26 @@ MONEY = '#,##0.00'
 DATE_FMT = 'yyyy-mm-dd'
 PCT_FMT = '0.00%'
 
-# (supplier, invoice_no, invoice_offset, due_offset, amount, paid, withholding_rate, notes)
+# (supplier, invoice_no, invoice_offset, due_offset, amount, paid, withholding_rate, notes, hold_reason, planned_offset)
+# v2 (2026-12-26): hold/dispute reason + planned payment date + payment-run flag
 SAMPLE = [
-    ("شركة النور للتوريدات (SAMPLE)", "SMP-1001", -105, -75, 85000, 20000, 0.01, "SAMPLE — متأخرة 61–90"),
-    ("مؤسسة الأفق للمواد (SAMPLE)", "SMP-1002", -75, -45, 42000, 0, 0.01, "SAMPLE — متأخرة 31–60"),
-    ("شركة الريان للتغليف (SAMPLE)", "SMP-1003", -45, -15, 26500, 5000, 0.00, "SAMPLE — متأخرة 1–30، سداد جزئي"),
-    ("مكتب السلام للخدمات (SAMPLE)", "SMP-1004", -32, -2, 12000, 0, 0.05, "SAMPLE — متأخرة يومين"),
-    ("شركة النور للتوريدات (SAMPLE)", "SMP-1005", -27, 3, 64000, 0, 0.01, "SAMPLE — تستحق خلال 3 أيام، مبلغ كبير"),
-    ("مؤسسة الأفق للمواد (SAMPLE)", "SMP-1006", -24, 6, 18750, 0, 0.00, "SAMPLE — تستحق خلال 6 أيام"),
-    ("شركة الريان للتغليف (SAMPLE)", "SMP-1007", -10, 20, 33100, 0, 0.01, "SAMPLE — غير مستحقة بعد"),
-    ("مكتب السلام للخدمات (SAMPLE)", "SMP-1008", -40, -10, 20000, 19000, 0.05, "SAMPLE — مسددة كلياً بعد الاستقطاع"),
-    ("شركة البيان للتوريدات (SAMPLE)", "SMP-1009", -130, -100, 54000, 10000, 0.01, "SAMPLE — متأخرة أكثر من 90"),
+    ("شركة النور للتوريدات (SAMPLE)", "SMP-1001", -105, -75, 85000, 20000, 0.01, "SAMPLE — متأخرة 61–90", "بدون حجز", 2),
+    ("مؤسسة الأفق للمواد (SAMPLE)", "SMP-1002", -75, -45, 42000, 0, 0.01, "SAMPLE — متأخرة 31–60", "مستندات ناقصة", 10),
+    ("شركة الريان للتغليف (SAMPLE)", "SMP-1003", -45, -15, 26500, 5000, 0.00, "SAMPLE — متأخرة 1–30، سداد جزئي", "فرق سعر", None),
+    ("مكتب السلام للخدمات (SAMPLE)", "SMP-1004", -32, -2, 12000, 0, 0.05, "SAMPLE — متأخرة يومين", "بدون حجز", None),
+    ("شركة النور للتوريدات (SAMPLE)", "SMP-1005", -27, 3, 64000, 0, 0.01, "SAMPLE — تستحق خلال 3 أيام، مبلغ كبير", "بدون حجز", 3),
+    ("مؤسسة الأفق للمواد (SAMPLE)", "SMP-1006", -24, 6, 18750, 0, 0.00, "SAMPLE — تستحق خلال 6 أيام", "بدون حجز", 6),
+    ("شركة الريان للتغليف (SAMPLE)", "SMP-1007", -10, 20, 33100, 0, 0.01, "SAMPLE — غير مستحقة بعد", "بدون حجز", None),
+    ("مكتب السلام للخدمات (SAMPLE)", "SMP-1008", -40, -10, 20000, 19000, 0.05, "SAMPLE — مسددة كلياً بعد الاستقطاع", "بدون حجز", None),
+    ("شركة البيان للتوريدات (SAMPLE)", "SMP-1009", -130, -100, 54000, 10000, 0.01, "SAMPLE — متأخرة أكثر من 90", "بانتظار اعتماد", None),
 ]
 
 FIRST_ROW, LAST_ROW = 4, 33          # data rows on إدخال (spare capacity included)
 TOTAL_ROW = LAST_ROW + 1             # 34
 HEADERS = ["المورد", "رقم الفاتورة", "تاريخ الفاتورة", "تاريخ الاستحقاق", "مبلغ الفاتورة",
            "المبلغ المسدد", "نسبة الاستقطاع", "قيمة الاستقطاع", "الصافي المستحق",
-           "أيام التأخير", "شريحة العمر", "أولوية السداد", "الحالة", "ملاحظات"]
-WIDTHS = [30, 15, 15, 16, 16, 15, 14, 16, 17, 13, 15, 14, 16, 34]
+           "أيام التأخير", "شريحة العمر", "أولوية السداد", "الحالة", "ملاحظات", "سبب الحجز / النزاع", "تاريخ السداد المخطط", "ضمن خطة سداد 7 أيام"]
+WIDTHS = [30, 15, 15, 16, 16, 15, 14, 16, 17, 13, 15, 14, 16, 34, 20, 18, 20]
 
 
 def style_title(ws, cell_range, text):
@@ -109,7 +110,8 @@ def build(output: Path) -> Path:
     ws.column_dimensions["B"].width = 95
     style_title(ws, "A1:B1", "متتبّع أعمار مستحقات الموردين — SAMPLE")
     lines = [
-        ("الهدف", "تتبّع فواتير الموردين: الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، وأولوية السداد."),
+        ("الهدف", "تتبّع فواتير الموردين: الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، أولوية السداد، أسباب الحجز/النزاع، وخطة سداد 7 أيام. الإصدار 2 — 2026-12-26."),
+        ("الحجز وخطة السداد", "عمود «سبب الحجز / النزاع» قائمة اختيار؛ الفاتورة المحجوزة لا تدخل خطة السداد. «ضمن خطة سداد 7 أيام» = الصافي إذا كانت مفتوحة وغير محجوزة وتاريخها المخطط من «حتى تاريخ» وحتى 7 أيام بعده، وإلا صفر."),
         ("البيانات", "كل البيانات هنا تجريبية (SAMPLE) بأسماء ومبالغ افتراضية، ولا تمثل أي شركة أو مورد حقيقي."),
         ("الألوان", "الأصفر = إدخال يدوي. الأزرق = معادلات محسوبة، لا تكتب فوقها."),
         ("أين أدخل؟", "في شيت «إدخال» فقط: المورد، رقم الفاتورة، التاريخان، المبلغ، المسدد، نسبة الاستقطاع، الملاحظات. وعدّل «حتى تاريخ» في الخلية B2."),
@@ -138,7 +140,7 @@ def build(output: Path) -> Path:
     # ---------- إدخال ----------
     inp = wb.create_sheet("إدخال")
     setup_sheet(inp)
-    style_title(inp, "A1:N1", "إدخال فواتير الموردين — SAMPLE (الأصفر إدخال، الأزرق معادلات)")
+    style_title(inp, "A1:Q1", "إدخال فواتير الموردين — SAMPLE (الأصفر إدخال، الأزرق معادلات)")
     inp["A2"] = "حتى تاريخ (As-of):"
     inp["A2"].font = BOLD_FONT
     inp["B2"] = today
@@ -154,11 +156,12 @@ def build(output: Path) -> Path:
     blue = PatternFill("solid", fgColor=BLUE)
     for row in range(FIRST_ROW, LAST_ROW + 1):
         sample = SAMPLE[row - FIRST_ROW] if row - FIRST_ROW < len(SAMPLE) else None
-        values = [None] * 14
+        values = [None] * 17
         if sample:
-            sup, no, io, do, amt, paid, rate, notes = sample
+            sup, no, io, do, amt, paid, rate, notes, hold, planned = sample
             values = [sup, no, today + timedelta(days=io), today + timedelta(days=do),
-                      amt, paid, rate, None, None, None, None, None, None, notes]
+                      amt, paid, rate, None, None, None, None, None, None, notes, hold,
+                      (today + timedelta(days=planned)) if planned is not None else None, None]
         formulas = {
             8: f'=IF(A{row}="","",ROUND(E{row}*G{row},2))',
             9: f'=IF(A{row}="","",E{row}-H{row}-F{row})',
@@ -169,21 +172,23 @@ def build(output: Path) -> Path:
                  f'"عاجلة",IF(OR(AND(J{row}>=1,J{row}<=30),AND(J{row}>=-7,J{row}<=0)),"متوسطة","عادية"))))'),
             13: (f'=IF(A{row}="","",IF(I{row}<=0,"مسددة كلياً",IF(J{row}>0,"متأخرة",'
                  f'IF(F{row}>0,"مسددة جزئياً",IF(J{row}>=-7,"مستحقة قريباً","مفتوحة")))))'),
+            17: (f'=IF(A{row}="","",IF(AND(I{row}>0,OR(O{row}="",O{row}="بدون حجز"),'
+                 f'P{row}<>"",P{row}>=$B$2,P{row}<=$B$2+7),I{row},0))'),
         }
-        for col in range(1, 15):
+        for col in range(1, 18):
             c = inp.cell(row=row, column=col)
             c.font = BODY_FONT
             c.border = BORDER
-            c.alignment = Alignment(vertical="center", wrap_text=(col in (1, 14)))
+            c.alignment = Alignment(vertical="center", wrap_text=(col in (1, 14, 15)))
             if col in formulas:
                 c.value = formulas[col]
                 c.fill = blue
             else:
                 c.value = values[col - 1]
                 c.fill = yellow
-            if col in (3, 4):
+            if col in (3, 4, 16):
                 c.number_format = DATE_FMT
-            elif col in (5, 6, 8, 9):
+            elif col in (5, 6, 8, 9, 17):
                 c.number_format = MONEY
             elif col == 7:
                 c.number_format = PCT_FMT
@@ -191,7 +196,7 @@ def build(output: Path) -> Path:
                 c.number_format = '0'
 
     inp.cell(row=TOTAL_ROW, column=1, value="الإجمالي").font = BOLD_FONT
-    for col in (5, 6, 8, 9):
+    for col in (5, 6, 8, 9, 17):
         letter = get_column_letter(col)
         c = inp.cell(row=TOTAL_ROW, column=col,
                      value=f"=SUM({letter}{FIRST_ROW}:{letter}{LAST_ROW})")
@@ -199,14 +204,14 @@ def build(output: Path) -> Path:
         c.font = BOLD_FONT
         c.fill = PatternFill("solid", fgColor="E9EFE6")
         c.border = BORDER
-    for col in range(1, 15):
+    for col in range(1, 18):
         c = inp.cell(row=TOTAL_ROW, column=col)
         c.border = BORDER
         if c.fill == PatternFill():
             c.fill = PatternFill("solid", fgColor="E9EFE6")
 
     inp.freeze_panes = "A4"
-    inp.auto_filter.ref = f"A3:N{LAST_ROW}"
+    inp.auto_filter.ref = f"A3:Q{LAST_ROW}"
     inp.print_title_rows = "1:3"
     inp.sheet_properties.pageSetUpPr.fitToPage = True
     dv_amount = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0",
@@ -219,6 +224,11 @@ def build(output: Path) -> Path:
                              errorTitle="نسبة غير صالحة", error="أدخل نسبة الاستقطاع بين 0% و100%.")
     inp.add_data_validation(dv_rate)
     dv_rate.add(f"G{FIRST_ROW}:G{LAST_ROW}")
+    dv_hold = DataValidation(type="list", allow_blank=True, showErrorMessage=True,
+                             formula1='"بدون حجز,فرق سعر,فرق كمية / استلام,مستندات ناقصة,جودة / مرتجع,بانتظار اعتماد,سبب آخر"',
+                             errorTitle="سبب غير صالح", error="اختر سبب حجز من القائمة.")
+    inp.add_data_validation(dv_hold)
+    dv_hold.add(f"O{FIRST_ROW}:O{LAST_ROW}")
     inp.conditional_formatting.add(
         f"J{FIRST_ROW}:J{LAST_ROW}",
         CellIsRule(operator="greaterThan", formula=["30"],
@@ -246,6 +256,10 @@ def build(output: Path) -> Path:
         ("يستحق خلال 7 أيام", f"=SUMIFS({rng('I')},{rng('I')},\">0\",{rng('J')},\">=-7\",{rng('J')},\"<=0\")",
          f"=COUNTIFS({rng('I')},\">0\",{rng('J')},\">=-7\",{rng('J')},\"<=0\")"),
         ("فواتير مفتوحة", f"=SUMIF({rng('I')},\">0\")", f"=COUNTIF({rng('I')},\">0\")"),
+        ("محجوزة / متنازع عليها",
+         f"=SUMIFS({rng('I')},{rng('I')},\">0\",{rng('O')},\"<>\",{rng('O')},\"<>بدون حجز\")",
+         f"=COUNTIFS({rng('I')},\">0\",{rng('O')},\"<>\",{rng('O')},\"<>بدون حجز\")"),
+        ("خطة سداد 7 أيام (مخططة وغير محجوزة)", f"=SUM({rng('Q')})", f"=COUNTIF({rng('Q')},\">0\")"),
     ]
     r = 3
     for label, amount_f, count_f in kpis:
@@ -385,6 +399,10 @@ def build(output: Path) -> Path:
          f"='تقرير'!B4-SUM('تقرير'!B{bucket_first + 1}:B{bucket_last})"),
         ("إجمالي الصافي (إدخال) − (المبلغ − الاستقطاع − المسدد)",
          f"='إدخال'!I{TOTAL_ROW}-('إدخال'!E{TOTAL_ROW}-'إدخال'!H{TOTAL_ROW}-'إدخال'!F{TOTAL_ROW})"),
+        ("خطة سداد 7 أيام (تقرير) − مجموع عمود الخطة (إدخال)",
+         f"='تقرير'!B8-SUM('إدخال'!Q{FIRST_ROW}:Q{LAST_ROW})"),
+        ("المحجوز + غير المحجوز المفتوح − إجمالي الصافي المفتوح",
+         f"='تقرير'!B7+SUMIFS('إدخال'!I{FIRST_ROW}:I{LAST_ROW},'إدخال'!I{FIRST_ROW}:I{LAST_ROW},\">0\",'إدخال'!O{FIRST_ROW}:O{LAST_ROW},\"=بدون حجز\")+SUMIFS('إدخال'!I{FIRST_ROW}:I{LAST_ROW},'إدخال'!I{FIRST_ROW}:I{LAST_ROW},\">0\",'إدخال'!O{FIRST_ROW}:O{LAST_ROW},\"=\")-'تقرير'!B3"),
     ]
     r = 3
     for label, formula in checks:

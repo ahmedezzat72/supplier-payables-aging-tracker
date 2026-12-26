@@ -38,12 +38,14 @@ def main() -> int:
 
     # ---- HTML structure / features ----
     check("html is Arabic RTL", 'lang="ar"' in html and 'dir="rtl"' in html)
-    check("no external CDN/scripts", not re.search(
+    check("no external deps except ExcelJS CDN ( CDN/scripts", not re.search(
         r'<script[^>]+src=|<link[^>]+href=["\']https?://', html))
     for marker in ("kpiTotal", "kpiOverdue", "kpiDue7", "kpiOpen",
                    "bucketChart", "priorityDonut", "supplierChart",
                    "search", "bucketFilter", "priorityFilter", "statusFilter",
-                   "exportBtn", "importBtn", "restoreBtn", "clearBtn",
+                   "exportBtn", "importBtn", "restoreBtn", "clearBtn", "kpiHeld", "kpiRun",
+                   "holdFilter", "fHold", "fPlanned", "stmtSupplier", "stmtBalance",
+                   "snapshotBtn", "paymentRun", "statementReconciliation", "agingSnapshot",
                    "localStorage", "@media print", "overflow-x:auto", "SAMPLE"):
         check(f"html contains: {marker}", marker in html)
 
@@ -63,13 +65,14 @@ def main() -> int:
         rows = list(csv.DictReader(fh))
     check("csv headers", rows and list(rows[0].keys()) == [
         "supplier", "invoice_no", "invoice_date", "due_date", "amount",
-        "paid_amount", "withholding_rate_percent", "notes"])
+        "paid_amount", "withholding_rate_percent", "notes",
+        "hold_reason", "planned_date"])
     check("csv has 9 SAMPLE rows", len(rows) == 9 and
           all("SAMPLE" in r["notes"] for r in rows))
 
     # ---- JS syntax + logic via Node ----
     scripts = re.findall(r"<script>(.*?)</script>", html, re.DOTALL)
-    check("exactly one inline script", len(scripts) == 1)
+    check("app + excel-export inline scripts", len(scripts) == 2)
     node = shutil.which("node")
     if node and scripts:
         with tempfile.TemporaryDirectory() as tmp:
@@ -120,7 +123,22 @@ assert.strictEqual(m.invoiceStatus(inv("2027-01-20", 10000, 4000), asOf), "مس�
 const seed = m.sampleInvoices(new Date(2026, 11, 26));
 assert.strictEqual(seed.length, 9);
 const k = m.computeKpis(seed, asOf);
-assert.deepStrictEqual(k, {totalNet:296969, overdueAmount:182090, dueNext7:82110, openCount:8});
+assert.deepStrictEqual(k, {totalNet:296969, overdueAmount:182090, dueNext7:82110, openCount:8,
+  heldAmount:106540, heldCount:3, paymentRun7:146260, paymentRunCount:3});
+assert.strictEqual(m.isHeld(seed[1]), true); assert.strictEqual(m.isHeld(seed[0]), false);
+assert.deepStrictEqual(m.heldTotals(seed), {amount:106540, count:3});
+const run=m.paymentRun(seed, asOf, 7);
+assert.strictEqual(run.amount,146260); assert.strictEqual(run.count,3);
+assert.deepStrictEqual(run.items.map(x=>x.invoiceNo), ["SMP-1001","SMP-1005","SMP-1006"]);
+const rec=m.statementReconciliation(seed, seed[0].supplier, 127510);
+assert.strictEqual(rec.appNet,127510); assert.strictEqual(rec.matched,true); assert.strictEqual(rec.difference,0);
+const rec2=m.statementReconciliation(seed, seed[0].supplier, 130000);
+assert.strictEqual(rec2.difference,2490); assert.strictEqual(rec2.matched,false);
+const snap=m.agingSnapshot(seed, asOf);
+assert.strictEqual(snap.totalNet,296969); assert.strictEqual(snap.heldAmount,106540);
+assert.strictEqual(snap.buckets["61-90"],64150);
+assert.deepStrictEqual(m.snapshotDelta(snap,{totalNet:290000,overdueAmount:180000,heldAmount:100000,openCount:9}),
+  {totalNet:6969,overdueAmount:2090,heldAmount:6540,openCount:-1});
 const bt = m.bucketTotals(seed, asOf);
 assert.strictEqual(bt["not-due"]+bt["1-30"]+bt["31-60"]+bt["61-90"]+bt["90+"], k.totalNet);
 const pt = m.priorityTotals(seed, asOf);
@@ -132,6 +150,9 @@ const back = m.csvToInvoices(csv);
 assert.strictEqual(back.length, 9);
 assert.strictEqual(back[0].invoiceNo, "SMP-1001");
 assert.strictEqual(back[0].amount, 85000);
+assert.strictEqual(back[1].holdReason, "docs"); assert.ok(back[0].plannedDate);
+const legacy=m.csvToInvoices('supplier,invoice_no,invoice_date,due_date,amount,paid_amount,withholding_rate_percent,notes\nLegacy (SAMPLE),L-1,2026-12-01,2026-12-31,1000,0,1,SAMPLE\n');
+assert.strictEqual(legacy[0].holdReason,"none"); assert.strictEqual(legacy[0].plannedDate,"");
 const quoted = m.csvToInvoices('supplier,invoice_no,invoice_date,due_date,amount,paid_amount,withholding_rate_percent,notes\n"Acme, Ltd (SAMPLE)",X-1,2026-12-01,2026-12-31,1000,0,1,"note, with comma"\n');
 assert.strictEqual(quoted[0].supplier, "Acme, Ltd (SAMPLE)");
 console.log("JS logic assertions passed");
@@ -179,6 +200,12 @@ console.log("JS logic assertions passed");
                 check("yellow input / blue formula fills",
                       inp["A4"].fill.fgColor.rgb.endswith("FFF3B0")
                       and inp["H4"].fill.fgColor.rgb.endswith("DCEEFF"))
+                check("v2 hold/planned/run columns", inp["O3"].value == "سبب الحجز / النزاع"
+                      and inp["P3"].value == "تاريخ السداد المخطط"
+                      and "P4>=$B$2" in str(inp["Q4"].value)
+                      and inp["O5"].value == "مستندات ناقصة")
+                check("v2 report held/run KPIs", "SUMIFS" in str(rep["B7"].value)
+                      and str(rep["B8"].value).startswith("=SUM("))
                 check("report KPI formulas use SUMIF/SUMIFS",
                       "SUMIF" in str(rep["B3"].value)
                       and "SUMIFS" in str(rep["B4"].value))
@@ -187,7 +214,7 @@ console.log("JS logic assertions passed");
                       and len(dash._charts) >= 2)
                 check("checks are zero-difference formulas",
                       all(str(chk.cell(row=r, column=3).value).startswith("=IF(ABS")
-                          for r in range(3, 8)))
+                          for r in range(3, 10)))
 
     print()
     if FAILURES:
@@ -196,6 +223,17 @@ console.log("JS logic assertions passed");
     print("ALL TESTS PASSED")
     return 0
 
+
+
+# --- Ahmed formatted Excel export check ---
+def _excel_export_check():
+    import pathlib as _p
+    _html = (_p.Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
+    assert "AHMED-EXCEL-EXPORT:START" in _html, "excel export block missing"
+    assert "تصدير تقرير Excel" in _html, "excel export button missing"
+    assert "__ahmedExcelExport" in _html and "exceljs" in _html.lower(), "excel export logic missing"
+    print("PASS formatted Excel export present")
+_excel_export_check()
 
 if __name__ == "__main__":
     raise SystemExit(main())

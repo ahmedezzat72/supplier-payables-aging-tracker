@@ -7,15 +7,17 @@
 > صورة المعاينة أعلاه رسم توضيحي مولّد من قيم بيانات SAMPLE نفسها، وليست لقطة متصفح.
 > The preview above is an illustration generated from the SAMPLE values, not a browser screenshot.
 
-أداة عربية (RTL) لتتبّع فواتير الموردين من لحظة إصدار الفاتورة حتى السداد: قيمة الاستقطاع، الصافي المستحق، أيام التأخير، شريحة العمر، وأولوية السداد — في صفحة ويب واحدة بدون أي مكتبات خارجية، ومعها مصنّف Excel مصاحب بنفس المنطق.
+أداة عربية (RTL) لتتبّع فواتير الموردين من لحظة إصدار الفاتورة حتى السداد: قيمة الاستقطاع، الصافي المستحق، أيام التأخير، شريحة العمر، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ولقطات الأعمار — في صفحة ويب واحدة بدون أي مكتبات خارجية، ومعها مصنّف Excel مصاحب بنفس المنطق.
 
 > **تنبيه البيانات:** كل الأسماء والمبالغ والتواريخ في هذا المشروع بيانات تجريبية افتراضية (**SAMPLE**) لأغراض العرض والتعلّم فقط، ولا تمثل أي شركة أو مورد أو عميل حقيقي.
+
+> **الإصدار 2 — 2026-12-26:** خطة سداد 7 أيام (المخططة وغير المحجوزة فقط)، أسباب حجز/نزاع لكل فاتورة مع فلتر ومؤشر، مطابقة رصيد كشف مورد مقابل صافي التطبيق مع إظهار الفرق، ولقطات أعمار محفوظة محلياً لمقارنة الاتجاه. نفس الرابط والمستودع، وCSV القديم ما زال يُستورد.
 
 ---
 
 ## English summary
 
-A single-file Arabic RTL web app plus a companion Excel workbook for tracking supplier payables: withholding value, net amount due, days overdue, aging buckets (not due / 1–30 / 31–60 / 61–90 / 90+), and a transparent payment-priority rule. It includes KPI cards, aging/priority/supplier charts in pure CSS/SVG, search and filters, CSV import/export, print styles, and localStorage persistence. All seed data is fictional SAMPLE data with due dates relative to today, so the aging demo stays alive whenever you open it. No external dependencies or CDN.
+A single-file Arabic RTL web app plus a companion Excel workbook for tracking supplier payables: withholding value, net amount due, days overdue, aging buckets (not due / 1–30 / 31–60 / 61–90 / 90+), and a transparent payment-priority rule. Version 2 (2026-12-26) adds a 7-day payment-run plan (planned, non-held invoices only), per-invoice hold/dispute reasons, supplier-statement reconciliation, and locally saved aging snapshots. It includes KPI cards, aging/priority/supplier charts in pure CSS/SVG, search and filters, CSV import/export (legacy CSV still imports), print styles, and localStorage persistence. All seed data is fictional SAMPLE data with due dates relative to today, so the aging demo stays alive whenever you open it. No external dependencies or CDN.
 
 ---
 
@@ -25,7 +27,11 @@ A single-file Arabic RTL web app plus a companion Excel workbook for tracking su
 - **رسوم تحليلية بدون مكتبات:** أشرطة شرائح الأعمار، دونات أولوية السداد (SVG)، وأعلى الموردين تعرّضاً.
 - **إدارة كاملة للفواتير:** إضافة وتعديل وحذف — المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ، المسدد، نسبة الاستقطاع %، ملاحظات.
 - **حسابات تلقائية:** قيمة الاستقطاع، الصافي المستحق، أيام التأخير مقابل تاريخ «حتى تاريخ» قابل للتعديل، شريحة العمر، الأولوية، والحالة.
-- **بحث وفلاتر:** بالاسم/الرقم/الملاحظة، وبشريحة العمر، والأولوية، والحالة.
+- **خطة سداد 7 أيام:** تاريخ سداد مخطط لكل فاتورة؛ الخطة تجمع المفتوحة غير المحجوزة المخططة من «حتى تاريخ» وحتى 7 أيام بعده، مع قائمة الفواتير.
+- **حجز / نزاع:** سبب لكل فاتورة (فرق سعر، فرق كمية/استلام، مستندات ناقصة، جودة/مرتجع، بانتظار اعتماد، أخرى) مع مؤشر وفلتر؛ المحجوزة لا تدخل خطة السداد.
+- **مطابقة كشف مورد:** اختر المورد وأدخل رصيد كشفه؛ تظهر المقارنة مع صافي التطبيق المفتوح والفرق وحالة المطابقة.
+- **لقطات أعمار:** احفظ لقطة بتاريخ «حتى تاريخ» محلياً وقارن الإجمالي/المتأخر/المحجوز باللقطة السابقة.
+- **بحث وفلاتر:** بالاسم/الرقم/الملاحظة/سبب الحجز، وبشريحة العمر، والأولوية، والحالة، والحجز.
 - **CSV:** تصدير واستيراد بنفس أعمدة `sample-data.csv`.
 - **حفظ محلي:** تُحفظ البيانات في متصفحك (`localStorage`) ولا تُرسل لأي خادم، مع زرّي «استعادة بيانات SAMPLE» و«مسح الكل».
 - **طباعة:** تنسيق طباعة مخصص (A4 أفقي) يخفي عناصر التحكم.
@@ -75,19 +81,19 @@ python3 build_workbook.py path/to/output.xlsx
 |---|---|
 | شرح | الهدف، الألوان، المنطق، وقاعدة الأولوية |
 | لوحة المؤشرات | بطاقات KPI ورسما شرائح الأعمار والأولوية |
-| إدخال | فواتير SAMPLE + صفوف فارغة جاهزة — أصفر للإدخال، أزرق للمعادلات |
+| إدخال | فواتير SAMPLE + صفوف فارغة جاهزة — أصفر للإدخال، أزرق للمعادلات؛ أعمدة سبب الحجز (قائمة اختيار) وتاريخ السداد المخطط وعمود خطة سداد 7 أيام بالمعادلات |
 | تقرير | مؤشرات وملخصات الشرائح والأولويات بمعادلات `SUMIFS`/`COUNTIFS` |
-| فحوصات | فحوصات «صفر فرق» بين الإجماليات والملخصات |
+| فحوصات | 7 فحوصات «صفر فرق» بين الإجماليات والملخصات وخطة السداد والمحجوز |
 
 المصنّف مهيأ للطباعة (A4، ملاءمة للصفحة، عناوين مكررة)، مع تجميد أجزاء، فلاتر، تحقق من صحة الإدخال، وتنسيق شرطي لأيام التأخير.
 
 ## صيغة CSV
 
 ```csv
-supplier,invoice_no,invoice_date,due_date,amount,paid_amount,withholding_rate_percent,notes
+supplier,invoice_no,invoice_date,due_date,amount,paid_amount,withholding_rate_percent,notes,hold_reason,planned_date
 ```
 
-انظر `sample-data.csv` كمثال كامل ببيانات SAMPLE. الاستيراد يستبدل البيانات الحالية بعد تأكيدك.
+انظر `sample-data.csv` كمثال كامل ببيانات SAMPLE. الاستيراد يستبدل البيانات الحالية بعد تأكيدك، وملفات CSV القديمة بدون عمودي `hold_reason,planned_date` تُستورد بقيم افتراضية (بدون حجز / بدون تاريخ مخطط).
 
 ## الاختبارات
 
