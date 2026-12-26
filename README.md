@@ -1,6 +1,6 @@
 # متتبّع أعمار مستحقات الموردين
 
-### Supplier Payables Aging Tracker — SAMPLE
+### Supplier Payables Aging Tracker — Real-Use v3
 
 ![معاينة لوحة المؤشرات — قيم SAMPLE](preview.png)
 
@@ -9,15 +9,17 @@
 
 أداة عربية (RTL) لتتبّع فواتير الموردين من لحظة إصدار الفاتورة حتى السداد: قيمة الاستقطاع، الصافي المستحق، أيام التأخير، شريحة العمر، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ولقطات الأعمار — في صفحة ويب واحدة بدون أي مكتبات خارجية، ومعها مصنّف Excel مصاحب بنفس المنطق.
 
-> **تنبيه البيانات:** كل الأسماء والمبالغ والتواريخ في هذا المشروع بيانات تجريبية افتراضية (**SAMPLE**) لأغراض العرض والتعلّم فقط، ولا تمثل أي شركة أو مورد أو عميل حقيقي.
+> **تنبيه البيانات:** التطبيق يبدأ **فارغًا** لبياناتك الفعلية. بيانات **SAMPLE** اختيارية ومُعلَّمة للتجربة فقط ولا تمثل أي شركة حقيقية. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزّل نسخة JSON احتياطية بانتظام.
 
+> **الإصدار 3 — 2026-12-27 (استخدام حقيقي):** بداية فارغة مع الحفاظ على بيانات المستخدمين الحاليين، SAMPLE اختياري مُعلَّم، مسح كلي بتأكيد مزدوج وكتابة «مسح»، استيراد Excel (.xlsx/.xls) وCSV بعناوين عربية/إنجليزية مع معاينة وأخطاء مرقمة بالصف، تصدير Excel منسق (ملخص/فواتير/موردون/شرائح) وCSV، نسخة JSON احتياطية واستعادة موثقة، دليل استخدام عربي داخل التطبيق، تقرير طباعة، وتحقق أقوى (تكرار/تواريخ/مسدد أكبر من المستحق). نفس الرابط والمستودع.
+>
 > **الإصدار 2 — 2026-12-26:** خطة سداد 7 أيام (المخططة وغير المحجوزة فقط)، أسباب حجز/نزاع لكل فاتورة مع فلتر ومؤشر، مطابقة رصيد كشف مورد مقابل صافي التطبيق مع إظهار الفرق، ولقطات أعمار محفوظة محلياً لمقارنة الاتجاه. نفس الرابط والمستودع، وCSV القديم ما زال يُستورد.
 
 ---
 
 ## English summary
 
-A single-file Arabic RTL web app plus a companion Excel workbook for tracking supplier payables: withholding value, net amount due, days overdue, aging buckets (not due / 1–30 / 31–60 / 61–90 / 90+), and a transparent payment-priority rule. Version 2 (2026-12-26) adds a 7-day payment-run plan (planned, non-held invoices only), per-invoice hold/dispute reasons, supplier-statement reconciliation, and locally saved aging snapshots. It includes KPI cards, aging/priority/supplier charts in pure CSS/SVG, search and filters, CSV import/export (legacy CSV still imports), print styles, and localStorage persistence. All seed data is fictional SAMPLE data with due dates relative to today, so the aging demo stays alive whenever you open it. No external dependencies or CDN.
+A single-file Arabic RTL web app plus a companion Excel workbook for tracking supplier payables: withholding value, net amount due, days overdue, aging buckets (not due / 1–30 / 31–60 / 61–90 / 90+), and a transparent payment-priority rule. Version 3 (2026-12-27) makes it real-use: explicit empty start (existing users' data preserved), optional labelled SAMPLE, double-confirmation wipe (type «مسح»), Excel/CSV import with Arabic/English headers, preview and numbered row errors, formatted Excel export, validated JSON backup/restore, in-app Arabic guide and print report. Version 2 (2026-12-26) added a 7-day payment-run plan (planned, non-held invoices only), per-invoice hold/dispute reasons, supplier-statement reconciliation, and locally saved aging snapshots. It includes KPI cards, aging/priority/supplier charts in pure CSS/SVG, search and filters, CSV import/export (legacy CSV still imports), print styles, and localStorage persistence. Optional SAMPLE data is fictional with due dates relative to today; the app otherwise starts empty for real data, stored only in your browser (back up via JSON). No external dependencies or CDN.
 
 ---
 
@@ -32,8 +34,8 @@ A single-file Arabic RTL web app plus a companion Excel workbook for tracking su
 - **مطابقة كشف مورد:** اختر المورد وأدخل رصيد كشفه؛ تظهر المقارنة مع صافي التطبيق المفتوح والفرق وحالة المطابقة.
 - **لقطات أعمار:** احفظ لقطة بتاريخ «حتى تاريخ» محلياً وقارن الإجمالي/المتأخر/المحجوز باللقطة السابقة.
 - **بحث وفلاتر:** بالاسم/الرقم/الملاحظة/سبب الحجز، وبشريحة العمر، والأولوية، والحالة، والحجز.
-- **CSV:** تصدير واستيراد بنفس أعمدة `sample-data.csv`.
-- **حفظ محلي:** تُحفظ البيانات في متصفحك (`localStorage`) ولا تُرسل لأي خادم، مع زرّي «استعادة بيانات SAMPLE» و«مسح الكل».
+- **استيراد/تصدير:** Excel (.xlsx/.xls) وCSV بعناوين عربية أو إنجليزية مع معاينة وأخطاء مرقمة؛ تصدير Excel منسق وCSV؛ نسخة JSON احتياطية واستعادة موثقة.
+- **حفظ محلي:** تُحفظ البيانات في متصفحك (`localStorage`) ولا تُرسل لأي خادم، مع تحميل SAMPLE اختياري ومسح كلي بتأكيد مزدوج وكتابة «مسح»، ودليل استخدام عربي داخل التطبيق.
 - **طباعة:** تنسيق طباعة مخصص (A4 أفقي) يخفي عناصر التحكم.
 - **إمكانية وصول:** عناوين و`aria-label` واضحة، حالات تركيز مرئية، وجدول داخل حاوية تمرير أفقي حتى لا يتداخل النص على الشاشات الصغيرة.
 - **هوية بصرية أصلية:** أخضر عميق مع لمسة نحاسية وعاجي، مصممة لهذا المشروع خصيصاً.
@@ -62,7 +64,7 @@ A single-file Arabic RTL web app plus a companion Excel workbook for tracking su
 لا يحتاج المشروع لأي تثبيت أو خادم:
 
 1. افتح ملف `index.html` في المتصفح مباشرة.
-2. ستظهر بيانات SAMPLE بتواريخ استحقاق نسبية لليوم، حتى تظل شرائح الأعمار حيّة في أي وقت.
+2. سيفتح التطبيق فارغًا لبياناتك. للتجربة فقط حمّل بيانات SAMPLE المُعلَّمة (تواريخ نسبية لليوم)، ثم امسحها قبل إدخال بياناتك الفعلية.
 3. عدّل تاريخ «حتى تاريخ» لترى كيف تتغير أيام التأخير والشرائح والأولويات.
 
 ## مصنّف Excel المصاحب

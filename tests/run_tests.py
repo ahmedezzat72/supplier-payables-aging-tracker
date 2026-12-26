@@ -46,6 +46,9 @@ def main() -> int:
                    "exportBtn", "importBtn", "restoreBtn", "clearBtn", "kpiHeld", "kpiRun",
                    "holdFilter", "fHold", "fPlanned", "stmtSupplier", "stmtBalance",
                    "snapshotBtn", "paymentRun", "statementReconciliation", "agingSnapshot",
+                   "exportExcelBtn", "backupBtn", "restoreJsonBtn", "guideBtn", "guidePanel",
+                   "importPreview", "printReport", "rowsToInvoices", "validateBackup",
+                   "buildExcelXml", "الإصدار 3", "يبدأ فارغًا", "اكتب: مسح",
                    "localStorage", "@media print", "overflow-x:auto", "SAMPLE"):
         check(f"html contains: {marker}", marker in html)
 
@@ -72,7 +75,7 @@ def main() -> int:
 
     # ---- JS syntax + logic via Node ----
     scripts = re.findall(r"<script>(.*?)</script>", html, re.DOTALL)
-    check("app + excel-export inline scripts", len(scripts) == 2)
+    check("single inline script, no CDN", len(scripts) == 1 and "cdn" not in html.lower())
     node = shutil.which("node")
     if node and scripts:
         with tempfile.TemporaryDirectory() as tmp:
@@ -155,6 +158,30 @@ const legacy=m.csvToInvoices('supplier,invoice_no,invoice_date,due_date,amount,p
 assert.strictEqual(legacy[0].holdReason,"none"); assert.strictEqual(legacy[0].plannedDate,"");
 const quoted = m.csvToInvoices('supplier,invoice_no,invoice_date,due_date,amount,paid_amount,withholding_rate_percent,notes\n"Acme, Ltd (SAMPLE)",X-1,2026-12-01,2026-12-31,1000,0,1,"note, with comma"\n');
 assert.strictEqual(quoted[0].supplier, "Acme, Ltd (SAMPLE)");
+
+// v3 real-use: Arabic headers, numbered errors, duplicates, validation
+const ar = m.csvToInvoicesV3("المورد,رقم الفاتورة,تاريخ الفاتورة,تاريخ الاستحقاق,المبلغ,المسدد,نسبة الاستقطاع,ملاحظات,سبب الحجز,تاريخ السداد المخطط\nمورد أ,A-1,01/12/2026,31/12/2026,\"١٠٬٠٠٠\",1000,1,تجربة,فرق سعر,28/12/2026\nمورد أ,A-1,2026-12-01,2026-12-31,5000,0,0,مكررة,,\nمورد ب,B-1,2026-12-10,2026-12-01,-5,0,0,خاطئة,,\n");
+assert.strictEqual(ar.invoices.length,1);
+assert.strictEqual(ar.invoices[0].amount,10000);
+assert.strictEqual(ar.invoices[0].holdReason,"price");
+assert.strictEqual(ar.invoices[0].dueDate,"2026-12-31");
+assert.strictEqual(ar.errors.length,2);
+assert.ok(ar.errors[0].startsWith("صف 3:") && ar.errors[0].includes("مكررة"));
+assert.ok(ar.errors[1].startsWith("صف 4:"));
+assert.strictEqual(m.parseDateLoose(46023),"2026-01-01"); // Excel serial
+assert.ok(m.validateInvoice({supplier:"X",invoiceNo:"1",invoiceDate:"2026-01-01",dueDate:"2026-01-31",amount:1000,paid:2000,withholdingRate:0},[],null).length>0);
+assert.strictEqual(m.validateInvoice(seed[0],seed,seed[0].id).length,0);
+// v3 JSON backup round-trip + rejection
+const backup=m.makeBackup(seed,[snap]);
+const restored=m.validateBackup(JSON.parse(JSON.stringify(backup)));
+assert.strictEqual(restored.ok,true); assert.strictEqual(restored.invoices.length,9);
+assert.strictEqual(m.validateBackup({app:"other",invoices:[]}).ok,false);
+assert.strictEqual(m.validateBackup({app:"supplier-payables-aging-tracker",invoices:[{supplier:""}]}).ok,false);
+// v3 formatted Excel export (SpreadsheetML, 4 sheets, totals present)
+const xml=m.buildExcelXml(seed,asOf);
+assert.ok(xml.includes('ss:Name="ملخص"')&&xml.includes('ss:Name="الفواتير"'));
+assert.ok(xml.includes('ss:Name="الموردون"')&&xml.includes('ss:Name="شرائح الأعمار"'));
+assert.ok(xml.includes("296969")&&xml.includes("SMP-1001"));
 console.log("JS logic assertions passed");
 """, encoding="utf-8")
             proc = subprocess.run([node, str(runner), str(app_js)],
@@ -225,15 +252,6 @@ console.log("JS logic assertions passed");
 
 
 
-# --- Ahmed formatted Excel export check ---
-def _excel_export_check():
-    import pathlib as _p
-    _html = (_p.Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
-    assert "AHMED-EXCEL-EXPORT:START" in _html, "excel export block missing"
-    assert "تصدير تقرير Excel" in _html, "excel export button missing"
-    assert "__ahmedExcelExport" in _html and "exceljs" in _html.lower(), "excel export logic missing"
-    print("PASS formatted Excel export present")
-_excel_export_check()
 
 if __name__ == "__main__":
     raise SystemExit(main())
