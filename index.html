@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#062e2b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>متتبّع أعمار مستحقات الموردين | Supplier Payables Aging Tracker — SAMPLE</title>
+<meta name="description" content="أداة عربية لتتبّع فواتير الموردين وأعمار الاستحقاق وأولوية السداد — بيانات تجريبية SAMPLE فقط.">
+<style>
+:root{
+  --teal:#062e2b; --teal2:#0c5a52; --teal-soft:#e9efe6; --ink:#1c2420; --muted:#64706a;
+  --line:#ddd3ba; --bg:#f7f2e7; --card:#fffdf7; --amber:#9a6206; --amber-bg:#fdf3e0;
+  --brass:#c9a24b; --brass2:#e8cf8f; --clay:#b4562f;
+  --red:#9b2226; --red-bg:#fdecec; --green:#166534; --green-bg:#e7f6ec;
+  --radius:14px; --shadow:0 6px 24px rgba(11,79,74,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,#e8cf8f55,transparent 60%),var(--bg);color:var(--ink);line-height:1.65}
+a{color:var(--teal2)}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px;border-radius:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+header.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#041f1d,var(--teal) 55%,var(--teal2));color:#fff;border:1px solid #c9a24b66;border-radius:28px 28px 28px 6px;padding:34px 30px;box-shadow:0 18px 44px rgba(6,46,43,.28)}
+header.hero::after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:280px;height:280px;border:1px solid #e8cf8f55;border-radius:50%;box-shadow:0 0 0 28px #e8cf8f14,0 0 0 58px #e8cf8f0d;pointer-events:none}
+.eyebrow{letter-spacing:.14em;font-size:.8rem;color:var(--brass2);font-weight:700}
+.hero h1{margin:4px 0 8px;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.7rem,3.8vw,2.7rem);line-height:1.3;font-weight:700}
+.hero p{margin:0;opacity:.93;max-width:820px}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--brass2),var(--brass));color:#241a00;font-weight:700;border-radius:999px;padding:2px 12px;font-size:.85rem;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.kpi{position:relative;background:linear-gradient(180deg,#fffdf7,#fbf6ea);border:1px solid var(--line);border-top:4px solid var(--brass);border-radius:18px 18px 18px 5px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.kpi .label{color:var(--muted);font-size:.92rem}
+.kpi .value{font-size:clamp(1.25rem,2.6vw,1.8rem);font-weight:800;color:var(--teal);overflow-wrap:anywhere}
+.kpi .hint{color:var(--muted);font-size:.85rem}
+.kpi.danger{border-top-color:var(--red)} .kpi.danger .value{color:var(--red)}
+.kpi.warn{border-top-color:#d98e04} .kpi.warn .value{color:var(--amber)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:20px;margin:16px 0;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 12px;font-size:1.2rem;color:var(--teal)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:.9rem;font-weight:600}
+input,select,textarea{font:inherit;padding:9px 11px;border:1px solid #b9c8c3;border-radius:10px;background:#fff;color:var(--ink);max-width:100%}
+textarea{resize:vertical}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:9px 16px;border:1px solid var(--teal2);background:var(--teal2);color:#fff;font-weight:700}
+button:hover{background:var(--teal)}
+button.secondary{background:#fff;color:var(--teal)}
+button.secondary:hover{background:var(--teal-soft)}
+button.danger-btn{background:#fff;color:var(--red);border-color:#e3a7a9}
+button.danger-btn:hover{background:var(--red-bg)}
+button.small{padding:5px 10px;font-size:.88rem}
+form.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+form.grid .wide{grid-column:span 2}
+.form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:1180px;background:#fff}
+caption{text-align:right;padding:10px 12px;font-weight:700;color:var(--teal)}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}
+td.notes{white-space:normal;min-width:140px;max-width:220px;overflow-wrap:anywhere}
+th{background:linear-gradient(180deg,#0a423d,var(--teal));color:#f3e7c8;font-size:.9rem;border-bottom:2px solid var(--brass)}
+tbody tr:hover{background:#f2f8f7}
+.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:left}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.pill.urgent{background:var(--red-bg);color:var(--red)}
+.pill.medium{background:var(--amber-bg);color:var(--amber)}
+.pill.normal{background:var(--teal-soft);color:var(--teal)}
+.pill.paid{background:var(--green-bg);color:var(--green)}
+.rule{background:var(--teal-soft);border-inline-start:5px solid var(--teal2);border-radius:10px;padding:12px 16px}
+.muted{color:var(--muted)} .empty{padding:26px;text-align:center;color:var(--muted)}
+footer{color:var(--muted);font-size:.92rem;margin-top:22px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.charts{display:grid;grid-template-columns:1.35fr .85fr 1fr;gap:14px;margin:0 0 16px}
+.chart-card{background:linear-gradient(180deg,#fffdf7,#fbf6ea);border:1px solid var(--line);border-radius:20px 20px 20px 6px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.chart-card h2{margin:0 0 4px;font-size:1.08rem;color:var(--teal)}
+.bar-row{display:grid;grid-template-columns:104px 1fr auto;gap:10px;align-items:center;margin:11px 0;font-size:.9rem}
+.bar-track{height:14px;background:#eee4cb;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal2),var(--brass));min-width:0;transition:width .35s ease}
+.bar-fill.hot{background:linear-gradient(90deg,#9b2226,var(--clay))}
+.bar-fill.warm{background:linear-gradient(90deg,#d98e04,var(--brass))}
+.donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.legend{list-style:none;margin:0;padding:0;font-size:.92rem}
+.legend li{margin:6px 0}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-inline-end:7px}
+@media (max-width:900px){.charts{grid-template-columns:1fr}}
+@media (max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}form.grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}form.grid{grid-template-columns:1fr}form.grid .wide{grid-column:span 1}.wrap{padding:12px 10px 36px}header.hero{padding:20px 16px}}
+@media print{
+  body{background:#fff} .no-print{display:none!important}
+  .wrap{max-width:none;padding:0} header.hero{background:#fff;color:#000;box-shadow:none;border:1px solid #999}
+  .panel,.kpi{box-shadow:none;break-inside:avoid} .table-wrap{overflow:visible}
+  table{min-width:0;font-size:11px} th{background:#eee;color:#000}
+  @page{size:A4 landscape;margin:12mm}
+}
+
+/* Responsive QA 2026-12-26: phone / tablet / iPad / laptop / desktop */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:clip}
+body{min-height:100vh;min-height:100dvh;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video,canvas{max-width:100%;height:auto}
+svg{display:block}
+.wrap,.hero-in,.toolbar-in{width:100%;max-width:min(1280px,100%);margin-inline:auto}
+.wrap{padding-inline:max(12px,env(safe-area-inset-left),env(safe-area-inset-right))}
+h1{font-size:clamp(1.55rem,4.5vw,2.7rem);line-height:1.25;overflow-wrap:break-word}
+h2,h3,p,li,label,td,th,.kpi,.card,.panel,.box{overflow-wrap:break-word}
+.kpis,.charts,.grid,.grid2,.fields,.costs,.insights,.filters{min-width:0}
+.kpis>* ,.charts>* ,.grid>* ,.grid2>* ,.fields>* ,.costs>* ,.insights>* ,.filters>*{min-width:0}
+.kpi .value,.kpi .v,.kpi .amount,.amount{font-size:clamp(1.15rem,3.2vw,1.8rem);overflow-wrap:anywhere}
+button,a,input,select,textarea,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.btn,a.btn,.tabs button{min-height:44px}
+button,.btn{white-space:normal;line-height:1.35}
+input,select,textarea{max-width:100%;min-height:44px}
+nav.tabs,.tabs{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+nav.tabs>* ,.tabs>*{flex:0 0 auto}
+.toolbar,.filters,.actions,.form-actions{max-width:100%}
+.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable}
+table{max-width:none}
+th,td{overflow-wrap:break-word}
+.bar-row,.alloc-row{min-width:0}
+.bar-row>* ,.alloc-row>*{min-width:0}
+.payslip{max-width:100%}
+@media (pointer:coarse),(max-width:900px){input,select,textarea{font-size:max(16px,1rem)!important}button,.btn,.tabs button{min-height:44px}}
+@media (max-width:1024px){.charts{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}}
+@media (max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}.charts,.insights{grid-template-columns:1fr!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fields,.costs{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{display:flex;flex-wrap:wrap}.toolbar>*{flex:1 1 180px}.toolbar button,.toolbar .btn{flex:0 1 auto}}
+@media (max-width:640px){.wrap{padding-inline:max(10px,env(safe-area-inset-left),env(safe-area-inset-right))}.hero-in,.toolbar-in{padding-inline:max(14px,env(safe-area-inset-left),env(safe-area-inset-right))}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.grid,.grid2,.fields,.costs,.filters{grid-template-columns:1fr!important}.grid .wide{grid-column:span 1!important}.toolbar>* ,.filters>* ,.actions>* ,.form-actions>*{flex:1 1 100%}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex:1 1 calc(50% - 6px)}nav.tabs,.tabs{flex-wrap:nowrap!important;position:sticky;top:env(safe-area-inset-top);z-index:20}.bar-row{grid-template-columns:minmax(72px,1fr) minmax(60px,1.2fr) minmax(64px,auto)!important;gap:7px}.alloc-row{grid-template-columns:minmax(0,1fr) auto!important}.alloc-track{grid-column:1/-1}.doc{flex-wrap:wrap}.doc select{width:100%!important}header.hero,section.panel,.panel,.card{max-width:100%}}
+@media (max-width:390px){.kpis{grid-template-columns:1fr!important}.toolbar button,.toolbar .btn,.actions button,.actions .btn,.form-actions button{flex-basis:100%}h1{font-size:clamp(1.35rem,8vw,1.8rem)}.bar-row{grid-template-columns:minmax(64px,1fr) minmax(48px,1fr) minmax(58px,auto)!important;font-size:.82rem}}
+@media (orientation:landscape) and (max-height:500px){nav.tabs,.tabs{position:static}header.hero{padding-block:18px}}
+@media print{@page{size:A4 landscape;margin:10mm}html,body{overflow:visible!important}.wrap,.hero-in{max-width:none!important;padding-inline:0!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important;font-size:9.5pt}th,td{padding:4px!important}nav.tabs,.tabs,.toolbar,.filters,.actions,.form-actions,.no-print{display:none!important}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.card,.panel,.kpi,.box{break-inside:avoid;box-shadow:none!important}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="badge">SAMPLE — بيانات تجريبية فقط</span><div class="eyebrow">PAYABLES LEDGER · AGING · PRIORITY</div>
+    <h1>متتبّع أعمار مستحقات الموردين</h1>
+    <p>Supplier Payables Aging Tracker — تتبّع فواتير الموردين، الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، وأولوية السداد. كل البيانات المعروضة افتراضياً تجريبية (SAMPLE) وليست بيانات شركة حقيقية.</p>
+  </header>
+
+  <section class="kpis" aria-label="مؤشرات رئيسية">
+    <div class="kpi"><div class="label">إجمالي الصافي المستحق</div><div class="value" id="kpiTotal">—</div><div class="hint">مجموع الصافي المفتوح بعد الاستقطاع والسداد</div></div>
+    <div class="kpi danger"><div class="label">المبلغ المتأخر</div><div class="value" id="kpiOverdue">—</div><div class="hint">صافي الفواتير التي تجاوزت تاريخ الاستحقاق</div></div>
+    <div class="kpi warn"><div class="label">يستحق خلال 7 أيام</div><div class="value" id="kpiDue7">—</div><div class="hint">من تاريخ «حتى تاريخ» وحتى 7 أيام بعده</div></div>
+    <div class="kpi"><div class="label">فواتير مفتوحة</div><div class="value" id="kpiOpen">—</div><div class="hint">عدد الفواتير ذات صافي مستحق أكبر من صفر</div></div>
+  </section>
+
+
+  <section class="charts" aria-label="رسوم تحليلية">
+    <div class="chart-card"><h2>شرائح أعمار الاستحقاق</h2><p class="muted">الصافي المستحق حسب شريحة التأخير</p><div id="bucketChart" role="img" aria-label="رسم شرائح أعمار الاستحقاق"></div></div>
+    <div class="chart-card"><h2>أولوية السداد</h2><p class="muted">توزيع الصافي المفتوح حسب الأولوية</p><div class="donut-wrap"><div id="priorityDonut" role="img" aria-label="رسم أولوية السداد"></div><ul class="legend" id="priorityLegend"></ul></div></div>
+    <div class="chart-card"><h2>أعلى الموردين تعرّضاً</h2><p class="muted">أكبر صافي مستحق مفتوح لكل مورد</p><div id="supplierChart" role="img" aria-label="رسم أعلى الموردين"></div></div>
+  </section>
+  <section class="panel no-print" aria-labelledby="controlsTitle">
+    <h2 id="controlsTitle">التحكم والبحث</h2>
+    <div class="toolbar">
+      <div class="field"><label for="asOf">حتى تاريخ (As-of)</label><input type="date" id="asOf"></div>
+      <div class="field" style="flex:1 1 220px"><label for="search">بحث (مورد / رقم فاتورة / ملاحظة)</label><input type="search" id="search" placeholder="اكتب للبحث…"></div>
+      <div class="field"><label for="bucketFilter">شريحة العمر</label>
+        <select id="bucketFilter">
+          <option value="all">كل الشرائح</option>
+          <option value="not-due">غير مستحقة بعد</option>
+          <option value="1-30">متأخرة 1–30 يوم</option>
+          <option value="31-60">متأخرة 31–60 يوم</option>
+          <option value="61-90">متأخرة 61–90 يوم</option>
+          <option value="90+">متأخرة أكثر من 90 يوم</option>
+          <option value="paid">مسددة</option>
+        </select>
+      </div>
+
+      <div class="field"><label for="priorityFilter">الأولوية</label>
+        <select id="priorityFilter"><option value="all">كل الأولويات</option><option value="urgent">عاجلة</option><option value="medium">متوسطة</option><option value="normal">عادية</option><option value="none">مسددة</option></select>
+      </div>
+      <div class="field"><label for="statusFilter">الحالة</label>
+        <select id="statusFilter"><option value="all">كل الحالات</option><option>متأخرة</option><option>مستحقة قريباً</option><option>مسددة جزئياً</option><option>مفتوحة</option><option>مسددة كلياً</option></select>
+      </div>
+      <button type="button" id="exportBtn">تصدير CSV</button>
+      <button type="button" class="secondary" id="importBtn">استيراد CSV</button>
+      <input type="file" id="importFile" accept=".csv,text/csv" class="sr-only" aria-label="اختيار ملف CSV للاستيراد">
+      <button type="button" class="secondary" id="printBtn">طباعة</button>
+      <button type="button" class="secondary" id="restoreBtn">استعادة بيانات SAMPLE</button>
+      <button type="button" class="danger-btn" id="clearBtn">مسح الكل</button>
+    </div>
+    <p class="muted" id="statusMsg" role="status" aria-live="polite"></p>
+    <div class="rule">
+      <strong>قاعدة أولوية السداد:</strong>
+      <span class="pill urgent">عاجلة</span> متأخرة أكثر من 30 يوماً، أو تستحق خلال 3 أيام وصافيها 50,000 أو أكثر.
+      <span class="pill medium">متوسطة</span> متأخرة 1–30 يوماً، أو تستحق خلال 7 أيام.
+      <span class="pill normal">عادية</span> ما عدا ذلك. الفاتورة المسددة لا أولوية لها.
+      <br>الصافي المستحق = مبلغ الفاتورة − قيمة الاستقطاع − المبلغ المسدد.
+    </div>
+  </section>
+
+  <section class="panel no-print" aria-labelledby="formTitle">
+    <h2 id="formTitle">إضافة / تعديل فاتورة مورد</h2>
+    <form class="grid" id="invoiceForm">
+      <input type="hidden" id="fId">
+      <div class="field wide"><label for="fSupplier">المورد *</label><input id="fSupplier" required placeholder="مثال: شركة توريدات (SAMPLE)"></div>
+      <div class="field"><label for="fInvoiceNo">رقم الفاتورة *</label><input id="fInvoiceNo" required placeholder="INV-1001"></div>
+      <div class="field"><label for="fInvoiceDate">تاريخ الفاتورة *</label><input type="date" id="fInvoiceDate" required></div>
+      <div class="field"><label for="fDueDate">تاريخ الاستحقاق *</label><input type="date" id="fDueDate" required></div>
+      <div class="field"><label for="fAmount">مبلغ الفاتورة *</label><input type="number" id="fAmount" min="0" step="0.01" required></div>
+      <div class="field"><label for="fPaid">المبلغ المسدد</label><input type="number" id="fPaid" min="0" step="0.01" value="0"></div>
+      <div class="field"><label for="fWithholding">نسبة الاستقطاع %</label><input type="number" id="fWithholding" min="0" max="100" step="0.01" value="0"></div>
+      <div class="field wide"><label for="fNotes">ملاحظات</label><textarea id="fNotes" rows="2" placeholder="ملاحظة اختيارية"></textarea></div>
+    </form>
+    <div class="form-actions">
+      <button type="submit" form="invoiceForm" id="saveBtn">حفظ الفاتورة</button>
+      <button type="button" class="secondary" id="resetFormBtn">إلغاء التعديل / نموذج جديد</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="tableTitle">
+    <h2 id="tableTitle">فواتير الموردين</h2>
+    <div class="table-wrap">
+      <table id="invoicesTable">
+        <caption>قائمة الفواتير مع الاستقطاع والصافي وأيام التأخير وشريحة العمر والأولوية والحالة</caption>
+        <thead><tr>
+          <th scope="col">المورد</th><th scope="col">رقم الفاتورة</th><th scope="col">تاريخ الفاتورة</th>
+          <th scope="col">الاستحقاق</th><th scope="col">المبلغ</th><th scope="col">المسدد</th>
+          <th scope="col">استقطاع %</th><th scope="col">قيمة الاستقطاع</th><th scope="col">الصافي المستحق</th>
+          <th scope="col">أيام التأخير</th><th scope="col">شريحة العمر</th><th scope="col">الأولوية</th>
+          <th scope="col">الحالة</th><th scope="col">ملاحظات</th><th scope="col" class="no-print">إجراءات</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div class="empty" id="emptyState" hidden>لا توجد فواتير مطابقة. عدّل البحث/الفلتر أو أضف فاتورة جديدة أو استعد بيانات SAMPLE.</div>
+    </div>
+  </section>
+
+  <footer>
+    مشروع محفظة/تعلّم (Portfolio / learning project) — أحمد عزت أحمد (Ahmed Ezzat Ahmed)، محاسب: تقارير مالية وP&amp;L وتسوية إيرادات، Microsoft 365 Excel.
+    البيانات التجريبية SAMPLE فقط ولا تمثل أي شركة أو مورد حقيقي. تُحفظ بياناتك محلياً في متصفحك (localStorage) ولا تُرسل لأي خادم.
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ===== Pure calculation logic (testable headlessly) ===== */
+function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
+function withholdingValue(amount, ratePercent){
+  return round2((Number(amount)||0) * (Number(ratePercent)||0) / 100);
+}
+function netDue(invoice){
+  return round2((Number(invoice.amount)||0)
+    - withholdingValue(invoice.amount, invoice.withholdingRate)
+    - (Number(invoice.paid)||0));
+}
+function parseDateOnly(s){
+  if(!s) return null;
+  var p = String(s).slice(0,10).split("-");
+  if(p.length!==3) return null;
+  var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]));
+  return isNaN(d.getTime()) ? null : d;
+}
+function daysBetween(fromStr, toStr){
+  var a = parseDateOnly(fromStr), b = parseDateOnly(toStr);
+  if(!a || !b) return 0;
+  return Math.round((b - a) / 86400000);
+}
+/* Signed: positive = overdue days, negative = days until due. Paid invoices => 0. */
+function daysOverdue(invoice, asOf){
+  if(netDue(invoice) <= 0) return 0;
+  return daysBetween(invoice.dueDate, asOf);
+}
+function agingBucket(invoice, asOf){
+  if(netDue(invoice) <= 0) return "paid";
+  var d = daysOverdue(invoice, asOf);
+  if(d <= 0) return "not-due";
+  if(d <= 30) return "1-30";
+  if(d <= 60) return "31-60";
+  if(d <= 90) return "61-90";
+  return "90+";
+}
+var BUCKET_LABELS = {"not-due":"غير مستحقة بعد","1-30":"1–30 يوم","31-60":"31–60 يوم","61-90":"61–90 يوم","90+":"أكثر من 90 يوم","paid":"مسددة"};
+function paymentPriority(invoice, asOf){
+  var net = netDue(invoice);
+  if(net <= 0) return "none";
+  var d = daysOverdue(invoice, asOf); /* negative when not yet due */
+  if(d > 30 || (d >= -3 && d <= 0 && net >= 50000)) return "urgent";
+  if((d >= 1 && d <= 30) || (d >= -7 && d <= 0)) return "medium";
+  return "normal";
+}
+var PRIORITY_LABELS = {urgent:"عاجلة", medium:"متوسطة", normal:"عادية", none:"—"};
+function invoiceStatus(invoice, asOf){
+  var net = netDue(invoice);
+  if(net <= 0) return "مسددة كلياً";
+  var d = daysOverdue(invoice, asOf);
+  if(d > 0) return "متأخرة";
+  if((Number(invoice.paid)||0) > 0) return "مسددة جزئياً";
+  if(d >= -7) return "مستحقة قريباً";
+  return "مفتوحة";
+}
+function computeKpis(invoices, asOf){
+  var total=0, overdue=0, due7=0, open=0;
+  invoices.forEach(function(inv){
+    var net = netDue(inv);
+    if(net <= 0) return;
+    open += 1; total += net;
+    var d = daysOverdue(inv, asOf);
+    if(d > 0) overdue += net;
+    if(d >= -7 && d <= 0) due7 += net;
+  });
+  return {totalNet:round2(total), overdueAmount:round2(overdue), dueNext7:round2(due7), openCount:open};
+}
+function toISODate(d){
+  var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return y+"-"+m+"-"+day;
+}
+function offsetDate(base, days){
+  var d = new Date(base.getFullYear(), base.getMonth(), base.getDate()+days);
+  return toISODate(d);
+}
+/* SAMPLE seed: due dates relative to today so the aging demo stays alive. */
+function sampleInvoices(today){
+  today = today || new Date();
+  function inv(id,supplier,no,invOff,dueOff,amount,paid,rate,notes){
+    return {id:id,supplier:supplier,invoiceNo:no,invoiceDate:offsetDate(today,invOff),
+      dueDate:offsetDate(today,dueOff),amount:amount,paid:paid,withholdingRate:rate,notes:notes};
+  }
+  return [
+    inv("s1","شركة النور للتوريدات (SAMPLE)","SMP-1001",-105,-75,85000,20000,1,"SAMPLE — متأخرة 61–90"),
+    inv("s2","مؤسسة الأفق للمواد (SAMPLE)","SMP-1002",-75,-45,42000,0,1,"SAMPLE — متأخرة 31–60"),
+    inv("s3","شركة الريان للتغليف (SAMPLE)","SMP-1003",-45,-15,26500,5000,0,"SAMPLE — متأخرة 1–30، سداد جزئي"),
+    inv("s4","مكتب السلام للخدمات (SAMPLE)","SMP-1004",-32,-2,12000,0,5,"SAMPLE — متأخرة يومين"),
+    inv("s5","شركة النور للتوريدات (SAMPLE)","SMP-1005",-27,3,64000,0,1,"SAMPLE — تستحق خلال 3 أيام، مبلغ كبير"),
+    inv("s6","مؤسسة الأفق للمواد (SAMPLE)","SMP-1006",-24,6,18750,0,0,"SAMPLE — تستحق خلال 6 أيام"),
+    inv("s7","شركة الريان للتغليف (SAMPLE)","SMP-1007",-10,20,33100,0,1,"SAMPLE — غير مستحقة بعد"),
+    inv("s8","مكتب السلام للخدمات (SAMPLE)","SMP-1008",-40,-10,20000,19000,5,"SAMPLE — مسددة كلياً بعد الاستقطاع"),
+    inv("s9","شركة البيان للتوريدات (SAMPLE)","SMP-1009",-130,-100,54000,10000,1,"SAMPLE — متأخرة أكثر من 90")
+  ];
+}
+
+function bucketTotals(invoices, asOf){
+  var out={"not-due":0,"1-30":0,"31-60":0,"61-90":0,"90+":0,"paid":0};
+  invoices.forEach(function(inv){ var net=netDue(inv); if(net>0) out[agingBucket(inv,asOf)]+=net; });
+  Object.keys(out).forEach(function(k){ out[k]=round2(out[k]); });
+  return out;
+}
+function priorityTotals(invoices, asOf){
+  var out={urgent:0,medium:0,normal:0,none:0};
+  invoices.forEach(function(inv){ var net=netDue(inv); if(net>0) out[paymentPriority(inv,asOf)]+=net; });
+  Object.keys(out).forEach(function(k){ out[k]=round2(out[k]); });
+  return out;
+}
+function supplierTotals(invoices){
+  var map={};
+  invoices.forEach(function(inv){ var net=netDue(inv); if(net>0) map[inv.supplier]=round2((map[inv.supplier]||0)+net); });
+  return Object.keys(map).map(function(k){return {supplier:k,total:map[k]};})
+    .sort(function(a,b){return b.total-a.total;});
+}
+/* CSV helpers (pure) */
+var CSV_HEADERS = ["supplier","invoice_no","invoice_date","due_date","amount","paid_amount","withholding_rate_percent","notes"];
+function csvEscape(v){
+  var s = String(v==null?"":v);
+  return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function invoicesToCsv(invoices){
+  var lines = [CSV_HEADERS.join(",")];
+  invoices.forEach(function(i){
+    lines.push([i.supplier,i.invoiceNo,i.invoiceDate,i.dueDate,i.amount,i.paid,i.withholdingRate,i.notes].map(csvEscape).join(","));
+  });
+  return lines.join("\n")+"\n";
+}
+function parseCsv(text){
+  var rows=[], row=[], cell="", inQ=false, s=String(text||"").replace(/^\uFEFF/,"");
+  for(var i=0;i<s.length;i++){
+    var c=s[i];
+    if(inQ){
+      if(c==='"'){ if(s[i+1]==='"'){cell+='"';i++;} else inQ=false; }
+      else cell+=c;
+    } else if(c==='"') inQ=true;
+    else if(c===","){ row.push(cell); cell=""; }
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r"&&s[i+1]==="\n") i++;
+      row.push(cell); cell=""; rows.push(row); row=[];
+    } else cell+=c;
+  }
+  if(cell!==""||row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(function(r){ return r.some(function(x){return String(x).trim()!=="";}); });
+}
+function csvToInvoices(text){
+  var rows = parseCsv(text);
+  if(rows.length<2) return [];
+  var head = rows[0].map(function(h){return String(h).trim().toLowerCase();});
+  function idx(name){ return head.indexOf(name); }
+  var out=[];
+  for(var r=1;r<rows.length;r++){
+    var row=rows[r];
+    function get(name){ var i=idx(name); return i>=0?String(row[i]||"").trim():""; }
+    var supplier=get("supplier"), no=get("invoice_no");
+    if(!supplier && !no) continue;
+    out.push({
+      id:"imp-"+Date.now()+"-"+r, supplier:supplier, invoiceNo:no,
+      invoiceDate:get("invoice_date"), dueDate:get("due_date"),
+      amount:Number(get("amount"))||0, paid:Number(get("paid_amount"))||0,
+      withholdingRate:Number(get("withholding_rate_percent"))||0, notes:get("notes")
+    });
+  }
+  return out;
+}
+if(typeof module!=="undefined" && module.exports){
+  module.exports={round2:round2,withholdingValue:withholdingValue,netDue:netDue,daysBetween:daysBetween,
+    daysOverdue:daysOverdue,agingBucket:agingBucket,paymentPriority:paymentPriority,invoiceStatus:invoiceStatus,
+    computeKpis:computeKpis,bucketTotals:bucketTotals,priorityTotals:priorityTotals,supplierTotals:supplierTotals,sampleInvoices:sampleInvoices,invoicesToCsv:invoicesToCsv,csvToInvoices:csvToInvoices,parseCsv:parseCsv};
+}
+
+/* ===== Browser app (skipped when loaded headlessly) ===== */
+if(typeof document!=="undefined"){
+(function(){
+  var STORAGE_KEY="supplier-payables-aging-tracker-v1";
+  var invoices=[];
+  var $=function(id){return document.getElementById(id);};
+  function fmt(n){ return Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function asOf(){ return $("asOf").value || toISODate(new Date()); }
+  function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices)); }catch(e){} }
+  function load(){
+    try{
+      var raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){ var parsed=JSON.parse(raw); if(Array.isArray(parsed)){ invoices=parsed; return; } }
+    }catch(e){}
+    invoices=sampleInvoices(new Date()); save();
+  }
+  function setMsg(t){ $("statusMsg").textContent=t||""; }
+  function render(){
+    var date=asOf(), k=computeKpis(invoices,date);
+    $("kpiTotal").textContent=fmt(k.totalNet);
+    $("kpiOverdue").textContent=fmt(k.overdueAmount);
+    $("kpiDue7").textContent=fmt(k.dueNext7);
+    $("kpiOpen").textContent=String(k.openCount);
+    renderCharts(date);
+    var q=$("search").value.trim().toLowerCase(), bucket=$("bucketFilter").value;
+    var prFilter=$("priorityFilter").value, stFilter=$("statusFilter").value;
+    var visible=invoices.filter(function(inv){
+      if(bucket!=="all" && agingBucket(inv,date)!==bucket) return false;
+      if(prFilter!=="all" && paymentPriority(inv,date)!==prFilter) return false;
+      if(stFilter!=="all" && invoiceStatus(inv,date)!==stFilter) return false;
+      if(!q) return true;
+      return (inv.supplier+" "+inv.invoiceNo+" "+(inv.notes||"")).toLowerCase().indexOf(q)>=0;
+    }).slice().sort(function(a,b){ return String(a.dueDate).localeCompare(String(b.dueDate)); });
+    $("tbody").innerHTML=visible.map(function(inv){
+      var net=netDue(inv), d=daysOverdue(inv,date), pr=paymentPriority(inv,date);
+      var pillClass=pr==="urgent"?"urgent":pr==="medium"?"medium":pr==="normal"?"normal":"paid";
+      return "<tr>"
+        +"<td>"+esc(inv.supplier)+"</td><td>"+esc(inv.invoiceNo)+"</td>"
+        +"<td class='num'>"+esc(inv.invoiceDate)+"</td><td class='num'>"+esc(inv.dueDate)+"</td>"
+        +"<td class='num'>"+fmt(inv.amount)+"</td><td class='num'>"+fmt(inv.paid)+"</td>"
+        +"<td class='num'>"+fmt(inv.withholdingRate)+"%</td>"
+        +"<td class='num'>"+fmt(withholdingValue(inv.amount,inv.withholdingRate))+"</td>"
+        +"<td class='num'><strong>"+fmt(net)+"</strong></td>"
+        +"<td class='num'>"+(net<=0?"—":d)+"</td>"
+        +"<td>"+esc(BUCKET_LABELS[agingBucket(inv,date)])+"</td>"
+        +"<td><span class='pill "+pillClass+"'>"+esc(PRIORITY_LABELS[pr])+"</span></td>"
+        +"<td>"+esc(invoiceStatus(inv,date))+"</td>"
+        +"<td class='notes'>"+esc(inv.notes||"")+"</td>"
+        +"<td class='no-print'><button type='button' class='small secondary' data-edit='"+esc(inv.id)+"'>تعديل</button> "
+        +"<button type='button' class='small danger-btn' data-del='"+esc(inv.id)+"'>حذف</button></td></tr>";
+    }).join("");
+    $("emptyState").hidden=visible.length>0;
+  }
+
+  function barRows(items){
+    var max=Math.max.apply(null, items.map(function(x){return x.value;}).concat([1]));
+    return items.map(function(x){
+      var pct=Math.round(x.value/max*100);
+      return "<div class='bar-row'><span>"+esc(x.label)+"</span><span class='bar-track'><span class='bar-fill "+(x.cls||"")+"' style='display:block;width:"+pct+"%'></span></span><strong class='num'>"+fmt(x.value)+"</strong></div>";
+    }).join("");
+  }
+  function renderCharts(date){
+    var bt=bucketTotals(invoices,date);
+    $("bucketChart").innerHTML=barRows([
+      {label:"غير مستحقة",value:bt["not-due"]},{label:"1–30 يوم",value:bt["1-30"],cls:"warm"},
+      {label:"31–60 يوم",value:bt["31-60"],cls:"warm"},{label:"61–90 يوم",value:bt["61-90"],cls:"hot"},
+      {label:"أكثر من 90",value:bt["90+"],cls:"hot"}
+    ]);
+    var pt=priorityTotals(invoices,date), total=pt.urgent+pt.medium+pt.normal;
+    var colors={urgent:"#9b2226",medium:"#d98e04",normal:"#0c5a52"};
+    var C=2*Math.PI*52, acc=0, segs="";
+    ["urgent","medium","normal"].forEach(function(k){
+      var frac=total?pt[k]/total:0, len=frac*C;
+      if(len>0) segs+="<circle cx='66' cy='66' r='52' fill='none' stroke='"+colors[k]+"' stroke-width='20' stroke-dasharray='"+len+" "+(C-len)+"' stroke-dashoffset='"+(-acc)+"' transform='rotate(-90 66 66)'/>";
+      acc+=len;
+    });
+    $("priorityDonut").innerHTML="<svg width='132' height='132' viewBox='0 0 132 132' aria-hidden='true'>"
+      +"<circle cx='66' cy='66' r='52' fill='none' stroke='#eee4cb' stroke-width='20'/>"+segs
+      +"<text x='66' y='62' text-anchor='middle' font-size='13' font-weight='700' fill='#062e2b'>الصافي</text>"
+      +"<text x='66' y='80' text-anchor='middle' font-size='12' fill='#64706a'>"+fmt(total)+"</text></svg>";
+    $("priorityLegend").innerHTML=["urgent","medium","normal"].map(function(k){
+      return "<li><span class='dot' style='background:"+colors[k]+"'></span>"+PRIORITY_LABELS[k]+": <strong class='num'>"+fmt(pt[k])+"</strong></li>";
+    }).join("");
+    var sup=supplierTotals(invoices).slice(0,5);
+    $("supplierChart").innerHTML=sup.length?barRows(sup.map(function(x){
+      return {label:x.supplier.replace(" (SAMPLE)",""),value:x.total};
+    })):"<p class='muted'>لا توجد مستحقات مفتوحة.</p>";
+  }
+  function resetForm(){
+    $("invoiceForm").reset(); $("fId").value=""; $("fPaid").value="0"; $("fWithholding").value="0";
+    $("fInvoiceDate").value=toISODate(new Date());
+    $("saveBtn").textContent="حفظ الفاتورة";
+  }
+  $("invoiceForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var inv={
+      id:$("fId").value||("inv-"+Date.now()),
+      supplier:$("fSupplier").value.trim(), invoiceNo:$("fInvoiceNo").value.trim(),
+      invoiceDate:$("fInvoiceDate").value, dueDate:$("fDueDate").value,
+      amount:Number($("fAmount").value)||0, paid:Number($("fPaid").value)||0,
+      withholdingRate:Number($("fWithholding").value)||0, notes:$("fNotes").value.trim()
+    };
+    if(!inv.supplier||!inv.invoiceNo||!inv.invoiceDate||!inv.dueDate){ setMsg("من فضلك أكمل الحقول الإلزامية."); return; }
+    var i=invoices.findIndex(function(x){return x.id===inv.id;});
+    if(i>=0){ invoices[i]=inv; setMsg("تم تعديل الفاتورة "+inv.invoiceNo+"."); }
+    else{ invoices.push(inv); setMsg("تمت إضافة الفاتورة "+inv.invoiceNo+"."); }
+    save(); resetForm(); render();
+  });
+  $("tbody").addEventListener("click",function(e){
+    var editId=e.target.getAttribute&&e.target.getAttribute("data-edit");
+    var delId=e.target.getAttribute&&e.target.getAttribute("data-del");
+    if(editId){
+      var inv=invoices.find(function(x){return x.id===editId;}); if(!inv) return;
+      $("fId").value=inv.id; $("fSupplier").value=inv.supplier; $("fInvoiceNo").value=inv.invoiceNo;
+      $("fInvoiceDate").value=inv.invoiceDate; $("fDueDate").value=inv.dueDate;
+      $("fAmount").value=inv.amount; $("fPaid").value=inv.paid;
+      $("fWithholding").value=inv.withholdingRate; $("fNotes").value=inv.notes||"";
+      $("saveBtn").textContent="حفظ التعديل";
+      $("fSupplier").focus();
+    }
+    if(delId){
+      var target=invoices.find(function(x){return x.id===delId;});
+      if(target && window.confirm("حذف فاتورة "+target.invoiceNo+" للمورد "+target.supplier+"؟")){
+        invoices=invoices.filter(function(x){return x.id!==delId;});
+        save(); render(); setMsg("تم حذف الفاتورة.");
+      }
+    }
+  });
+  ["asOf","search","bucketFilter","priorityFilter","statusFilter"].forEach(function(id){
+    $(id).addEventListener("input",render); $(id).addEventListener("change",render);
+  });
+  $("resetFormBtn").addEventListener("click",function(){ resetForm(); setMsg(""); });
+  $("exportBtn").addEventListener("click",function(){
+    var blob=new Blob(["\uFEFF"+invoicesToCsv(invoices)],{type:"text/csv;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+    a.download="supplier-payables-sample.csv"; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },100);
+    setMsg("تم تصدير "+invoices.length+" فاتورة إلى CSV.");
+  });
+  $("importBtn").addEventListener("click",function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change",function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    file.text().then(function(text){
+      var imported=csvToInvoices(text);
+      if(!imported.length){ setMsg("لم يتم العثور على صفوف صالحة في ملف CSV."); return; }
+      if(!window.confirm("استيراد "+imported.length+" فاتورة واستبدال البيانات الحالية؟")) return;
+      invoices=imported; save(); render(); setMsg("تم استيراد "+imported.length+" فاتورة.");
+    }).catch(function(){ setMsg("تعذّرت قراءة ملف CSV."); });
+    e.target.value="";
+  });
+  $("printBtn").addEventListener("click",function(){ window.print(); });
+  $("restoreBtn").addEventListener("click",function(){
+    if(!window.confirm("استعادة بيانات SAMPLE التجريبية واستبدال البيانات الحالية؟")) return;
+    invoices=sampleInvoices(new Date()); save(); resetForm(); render();
+    setMsg("تمت استعادة بيانات SAMPLE (تواريخ الاستحقاق نسبية لليوم).");
+  });
+  $("clearBtn").addEventListener("click",function(){
+    if(!window.confirm("مسح كل الفواتير؟ يمكنك استعادة SAMPLE بعد ذلك.")) return;
+    invoices=[]; save(); resetForm(); render(); setMsg("تم مسح كل الفواتير.");
+  });
+  $("asOf").value=toISODate(new Date());
+  load(); resetForm(); render();
+})();
+}
+</script>
+</body>
+</html>
