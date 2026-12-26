@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Runnable tests for the Supplier Payables Aging Tracker.
+
+Usage: python3 tests/run_tests.py
+Checks required files, JS syntax + calculation logic (via Node if available),
+the Excel workbook builder (openpyxl), CSV shape, and forbidden-claim words.
+"""
+from __future__ import annotations
+
+import csv
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FAILURES: list[str] = []
+
+
+def check(name: str, condition: bool, detail: str = "") -> None:
+    status = "PASS" if condition else "FAIL"
+    print(f"[{status}] {name}" + (f" — {detail}" if detail and not condition else ""))
+    if not condition:
+        FAILURES.append(name)
+
+
+def main() -> int:
+    # ---- required files ----
+    for rel in ("index.html", "README.md", "sample-data.csv", "build_workbook.py",
+                "preview.png", "tests/run_tests.py"):
+        check(f"exists: {rel}", (ROOT / rel).is_file())
+
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    builder_src = (ROOT / "build_workbook.py").read_text(encoding="utf-8")
+
+    # ---- HTML structure / features ----
+    check("html is Arabic RTL", 'lang="ar"' in html and 'dir="rtl"' in html)
+    check("no external CDN/scripts", not re.search(
+        r'<script[^>]+src=|<link[^>]+href=["\']https?://', html))
+    for marker in ("kpiTotal", "kpiOverdue", "kpiDue7", "kpiOpen",
+                   "bucketChart", "priorityDonut", "supplierChart",
+                   "search", "bucketFilter", "priorityFilter", "statusFilter",
+                   "exportBtn", "importBtn", "restoreBtn", "clearBtn",
+                   "localStorage", "@media print", "overflow-x:auto", "SAMPLE"):
+        check(f"html contains: {marker}", marker in html)
+
+    # ---- forbidden claim words (honest positioning) ----
+    forbidden = [r"\bPOS\b", r"\bOdoo\b", r"\bSAP\b", r"\bQuickBooks\b", r"\bXero\b",
+                 r"Power\s*BI", r"\bfluent\b", r"tax\s+filing",
+                 r"full\s+month-end\s+closing"]
+    for label, text in (("index.html", html), ("README.md", readme),
+                        ("build_workbook.py", builder_src)):
+        hits = [p for p in forbidden if re.search(p, text, re.IGNORECASE)]
+        check(f"no forbidden claims in {label}", not hits, f"found {hits}")
+    check("README names Ahmed honestly",
+          "Ahmed Ezzat Ahmed" in readme and "SAMPLE" in readme)
+
+    # ---- CSV shape ----
+    with (ROOT / "sample-data.csv").open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    check("csv headers", rows and list(rows[0].keys()) == [
+        "supplier", "invoice_no", "invoice_date", "due_date", "amount",
+        "paid_amount", "withholding_rate_percent", "notes"])
+    check("csv has 9 SAMPLE rows", len(rows) == 9 and
+          all("SAMPLE" in r["notes"] for r in rows))
+
+    # ---- JS syntax + logic via Node ----
+    scripts = re.findall(r"<script>(.*?)</script>", html, re.DOTALL)
+    check("exactly one inline script", len(scripts) == 1)
+    node = shutil.which("node")
+    if node and scripts:
+        with tempfile.TemporaryDirectory() as tmp:
+            app_js = Path(tmp) / "app.js"
+            app_js.write_text(scripts[0], encoding="utf-8")
+            proc = subprocess.run([node, "--check", str(app_js)],
+                                  capture_output=True, text=True)
+            check("node --check passes", proc.returncode == 0, proc.stderr.strip())
+
+            runner = Path(tmp) / "runner.js"
+            runner.write_text(r"""
+const assert = require("assert");
+const m = require(process.argv[2]);
+// withholding + net due
+assert.strictEqual(m.withholdingValue(85000, 1), 850);
+assert.strictEqual(m.withholdingValue(12000, 5), 600);
+assert.strictEqual(m.netDue({amount:85000, paid:20000, withholdingRate:1}), 64150);
+assert.strictEqual(m.netDue({amount:20000, paid:19000, withholdingRate:5}), 0);
+// days overdue (signed) + buckets at boundaries
+const asOf = "2026-12-26";
+const inv = (due, amount=10000, paid=0, rate=0) =>
+  ({supplier:"S (SAMPLE)", invoiceNo:"T", invoiceDate:"2026-01-01", dueDate:due,
+    amount, paid, withholdingRate:rate, notes:"SAMPLE"});
+assert.strictEqual(m.daysOverdue(inv("2026-12-20"), asOf), 6);
+assert.strictEqual(m.daysOverdue(inv("2027-01-05"), asOf), -10);
+assert.strictEqual(m.agingBucket(inv("2027-01-05"), asOf), "not-due");
+assert.strictEqual(m.agingBucket(inv("2026-12-26"), asOf), "not-due");
+assert.strictEqual(m.agingBucket(inv("2026-11-26"), asOf), "1-30");   // 30 days
+assert.strictEqual(m.agingBucket(inv("2026-11-25"), asOf), "31-60");  // 31 days
+assert.strictEqual(m.agingBucket(inv("2026-10-27"), asOf), "31-60");  // 60 days
+assert.strictEqual(m.agingBucket(inv("2026-10-26"), asOf), "61-90");  // 61 days
+assert.strictEqual(m.agingBucket(inv("2026-09-27"), asOf), "61-90");  // 90 days
+assert.strictEqual(m.agingBucket(inv("2026-09-26"), asOf), "90+");    // 91 days
+assert.strictEqual(m.agingBucket(inv("2026-01-01", 10000, 10000), asOf), "paid");
+// priority rule
+assert.strictEqual(m.paymentPriority(inv("2026-11-20"), asOf), "urgent");        // >30 overdue
+assert.strictEqual(m.paymentPriority(inv("2026-12-29", 64000, 0, 1), asOf), "urgent"); // due<=3d, net>=50k
+assert.strictEqual(m.paymentPriority(inv("2026-12-29", 10000), asOf), "medium"); // due<=3d, small
+assert.strictEqual(m.paymentPriority(inv("2026-12-20"), asOf), "medium");        // 1-30 overdue
+assert.strictEqual(m.paymentPriority(inv("2027-01-02"), asOf), "medium");        // due in 7d
+assert.strictEqual(m.paymentPriority(inv("2027-01-20"), asOf), "normal");
+assert.strictEqual(m.paymentPriority(inv("2026-01-01", 10000, 10000), asOf), "none");
+// status
+assert.strictEqual(m.invoiceStatus(inv("2026-01-01", 10000, 10000), asOf), "مسددة كلياً");
+assert.strictEqual(m.invoiceStatus(inv("2026-12-20"), asOf), "متأخرة");
+assert.strictEqual(m.invoiceStatus(inv("2027-01-20", 10000, 4000), asOf), "مسددة جزئياً");
+// SAMPLE seed + KPIs + chart totals reconcile
+const seed = m.sampleInvoices(new Date(2026, 11, 26));
+assert.strictEqual(seed.length, 9);
+const k = m.computeKpis(seed, asOf);
+assert.deepStrictEqual(k, {totalNet:296969, overdueAmount:182090, dueNext7:82110, openCount:8});
+const bt = m.bucketTotals(seed, asOf);
+assert.strictEqual(bt["not-due"]+bt["1-30"]+bt["31-60"]+bt["61-90"]+bt["90+"], k.totalNet);
+const pt = m.priorityTotals(seed, asOf);
+assert.strictEqual(pt.urgent+pt.medium+pt.normal, k.totalNet);
+assert.strictEqual(m.supplierTotals(seed)[0].total, 127510);
+// CSV round-trip incl. quoted commas
+const csv = m.invoicesToCsv(seed);
+const back = m.csvToInvoices(csv);
+assert.strictEqual(back.length, 9);
+assert.strictEqual(back[0].invoiceNo, "SMP-1001");
+assert.strictEqual(back[0].amount, 85000);
+const quoted = m.csvToInvoices('supplier,invoice_no,invoice_date,due_date,amount,paid_amount,withholding_rate_percent,notes\n"Acme, Ltd (SAMPLE)",X-1,2026-12-01,2026-12-31,1000,0,1,"note, with comma"\n');
+assert.strictEqual(quoted[0].supplier, "Acme, Ltd (SAMPLE)");
+console.log("JS logic assertions passed");
+""", encoding="utf-8")
+            proc = subprocess.run([node, str(runner), str(app_js)],
+                                  capture_output=True, text=True)
+            check("JS calculation logic assertions", proc.returncode == 0,
+                  (proc.stdout + proc.stderr).strip()[-500:])
+    else:
+        print("[SKIP] node not available — JS checks skipped")
+
+    # ---- workbook builder ----
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        check("openpyxl available", False, "pip install openpyxl")
+        load_workbook = None
+    if load_workbook:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "wb.xlsx"
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "build_workbook.py"), str(out)],
+                capture_output=True, text=True)
+            check("workbook builder runs", proc.returncode == 0 and out.is_file(),
+                  (proc.stdout + proc.stderr).strip()[-500:])
+            if out.is_file():
+                wb = load_workbook(out)
+                check("workbook sheets", wb.sheetnames ==
+                      ["شرح", "لوحة المؤشرات", "إدخال", "تقرير", "فحوصات"],
+                      str(wb.sheetnames))
+                inp, rep, chk, dash = (wb["إدخال"], wb["تقرير"],
+                                       wb["فحوصات"], wb["لوحة المؤشرات"])
+                check("input sheet RTL", inp.sheet_view.rightToLeft is True)
+                check("input freeze + filter",
+                      inp.freeze_panes == "A4" and bool(inp.auto_filter.ref))
+                check("input print setup", inp.page_setup.orientation == "landscape"
+                      and inp.print_title_rows.replace("$", "") == "1:3")
+                check("sample supplier present", "SAMPLE" in str(inp["A4"].value))
+                check("withholding formula", str(inp["H4"].value).startswith("=IF")
+                      and "ROUND(E4*G4,2)" in str(inp["H4"].value))
+                check("net due formula", "E4-H4-F4" in str(inp["I4"].value))
+                check("bucket formula", "61-90" in str(inp["K4"].value))
+                check("priority formula", "عاجلة" in str(inp["L4"].value)
+                      and "50000" in str(inp["L4"].value))
+                check("yellow input / blue formula fills",
+                      inp["A4"].fill.fgColor.rgb.endswith("FFF3B0")
+                      and inp["H4"].fill.fgColor.rgb.endswith("DCEEFF"))
+                check("report KPI formulas use SUMIF/SUMIFS",
+                      "SUMIF" in str(rep["B3"].value)
+                      and "SUMIFS" in str(rep["B4"].value))
+                check("dashboard KPI links + charts",
+                      str(dash["A5"].value).startswith("=")
+                      and len(dash._charts) >= 2)
+                check("checks are zero-difference formulas",
+                      all(str(chk.cell(row=r, column=3).value).startswith("=IF(ABS")
+                          for r in range(3, 8)))
+
+    print()
+    if FAILURES:
+        print(f"FAILED: {len(FAILURES)} check(s): {', '.join(FAILURES)}")
+        return 1
+    print("ALL TESTS PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
