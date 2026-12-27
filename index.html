@@ -145,7 +145,7 @@ button,a,input,select,textarea{transition:border-color .15s,background-color .15
   <header class="hero">
     <span class="badge">استخدام حقيقي — يبدأ فارغًا · SAMPLE اختياري</span><div class="eyebrow">PAYABLES LEDGER · AGING · PRIORITY</div>
     <h1>متتبّع أعمار مستحقات الموردين</h1>
-    <p>Supplier Payables Aging Tracker — تتبّع فواتير الموردين، الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ولقطات الأعمار. <strong>الإصدار 3 — 2026-12-27</strong>. يبدأ التطبيق فارغًا لبياناتك الفعلية؛ بيانات SAMPLE اختيارية ومُعلَّمة بوضوح. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزّل نسخة JSON احتياطية بانتظام.</p>
+    <p>Supplier Payables Aging Tracker — تتبّع فواتير الموردين، الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ولقطات الأعمار، والدفعات المقدمة وتخصيصها، واعتماد الدفع بفصل المعد عن المعتمد، وخصم تعجيل السداد. <strong>الإصدار 4 — 2026-12-27</strong>. يبدأ التطبيق فارغًا لبياناتك الفعلية؛ بيانات SAMPLE اختيارية ومُعلَّمة بوضوح. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزّل نسخة JSON احتياطية بانتظام.</p>
   </header>
 
   <section class="kpis" aria-label="مؤشرات رئيسية">
@@ -155,6 +155,9 @@ button,a,input,select,textarea{transition:border-color .15s,background-color .15
     <div class="kpi"><div class="label">فواتير مفتوحة</div><div class="value" id="kpiOpen">—</div><div class="hint">عدد الفواتير ذات صافي مستحق أكبر من صفر</div></div>
     <div class="kpi warn"><div class="label">محجوزة / متنازع عليها</div><div class="value" id="kpiHeld">—</div><div class="hint" id="kpiHeldHint">صافي الفواتير المفتوحة ذات سبب حجز</div></div>
     <div class="kpi"><div class="label">خطة سداد 7 أيام</div><div class="value" id="kpiRun">—</div><div class="hint" id="kpiRunHint">مخططة وغير محجوزة خلال 7 أيام</div></div>
+    <div class="kpi"><div class="label">دفعات مقدمة غير مخصصة</div><div class="value" id="kpiAdv">—</div><div class="hint" id="kpiAdvHint">رصيد لنا عند الموردين</div></div>
+    <div class="kpi warn"><div class="label">خصم تعجيل متاح</div><div class="value" id="kpiDisc">—</div><div class="hint" id="kpiDiscHint">ينتهي خلال 7 أيام</div></div>
+    <div class="kpi warn"><div class="label">دفعات بانتظار الاعتماد</div><div class="value" id="kpiProp">—</div><div class="hint" id="kpiPropHint">مقترحات لم تعتمد بعد</div></div>
   </section>
 
 
@@ -221,6 +224,9 @@ button,a,input,select,textarea{transition:border-color .15s,background-color .15
       <li><strong>مطابقة كشف المورد:</strong> اختر المورد وأدخل رصيد كشفه؛ الفرق يعني غالبًا فاتورة أو سدادًا أو استقطاعًا غير مسجل عند أحد الطرفين.</li>
       <li><strong>الاستيراد:</strong> Excel (.xlsx/.xls) أو CSV بعناوين عربية أو إنجليزية (المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ، المسدد، نسبة الاستقطاع، ملاحظات، سبب الحجز، تاريخ السداد المخطط). تظهر معاينة وأخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تُتخطى.</li>
       <li><strong>التصدير والطباعة:</strong> Excel منسق (ملخص/فواتير/موردون/شرائح)، أو CSV، أو طباعة تقرير A4 أفقي.</li>
+      <li><strong>الدفعات المقدمة:</strong> سجل الدفعة بالمورد والتاريخ والمرجع وطريقة الدفع، ثم خصصها يدويا لفاتورة أو تلقائيا على الاقدم استحقاقا غير المحجوز لنفس المورد. الباقي يفضل رصيدا غير مخصص ولا يخصم مرتين.</li>
+      <li><strong>اعتماد الدفع:</strong> المعد يبني مقترح دفعة بمبلغ وخصم وطريقة ومرجع، والمعتمد شخص مختلف يوافق او يرفض بسبب. لا ينفذ السداد الا بعد الاعتماد، وعند التنفيذ يوزع على الاقدم غير المحجوز ويمنع تجاوز الصافي.</li>
+      <li><strong>خصم تعجيل السداد:</strong> ادخل نسبة الخصم وتاريخ انتهائه في الفاتورة. الخصم المتاح يظهر قبل انتهائه، والخصم الماخوذ في مقترح معتمد منفذ يخفض الصافي من غير ان يكون نقدا مدفوعا.</li>
       <li><strong>النسخ الاحتياطي:</strong> البيانات محلية في متصفحك فقط (localStorage) وغير مضمونة — نزّل نسخة JSON بانتظام، واستعدها من «استعادة JSON». المسح الكلي يطلب تأكيدًا مزدوجًا وكتابة «مسح».</li>
     </ol>
     <p class="muted">مصطلحات: Aging = أعمار الاستحقاق · Withholding = الاستقطاع · Net due = الصافي المستحق · Payment run = خطة/دفعة السداد · Hold/dispute = حجز/نزاع · Statement reconciliation = مطابقة كشف المورد.</p>
@@ -246,6 +252,8 @@ button,a,input,select,textarea{transition:border-color .15s,background-color .15
         <select id="fHold"><option value="none">بدون حجز</option><option value="price">فرق سعر</option><option value="qty">فرق كمية / استلام</option><option value="docs">مستندات ناقصة</option><option value="quality">جودة / مرتجع</option><option value="approval">بانتظار اعتماد</option><option value="other">سبب آخر</option></select>
       </div>
       <div class="field"><label for="fPlanned">تاريخ السداد المخطط</label><input type="date" id="fPlanned"></div>
+      <div class="field"><label for="fDiscRate">خصم تعجيل السداد %</label><input type="number" id="fDiscRate" min="0" max="100" step="0.01" value="0"></div>
+      <div class="field"><label for="fDiscDate">ينتهي الخصم في</label><input type="date" id="fDiscDate"></div>
       <div class="field wide"><label for="fNotes">ملاحظات</label><textarea id="fNotes" rows="2" placeholder="ملاحظة اختيارية"></textarea></div>
     </form>
     <div class="form-actions">
@@ -267,6 +275,44 @@ button,a,input,select,textarea{transition:border-color .15s,background-color .15
     <p class="muted">خطة السداد تشمل فقط الفواتير المفتوحة غير المحجوزة التي لها تاريخ سداد مخطط من «حتى تاريخ» وحتى 7 أيام بعده. لقطات الأعمار تُحفظ محلياً في متصفحك لمقارنة الاتجاه.</p>
   </section>
 
+  <section class="panel no-print" aria-labelledby="v4Title">
+    <h2 id="v4Title">الدفعات المقدمة وتخصيصها واعتماد الدفع وخصم التعجيل</h2>
+    <h3>دفعة مقدمة للمورد</h3>
+    <div class="toolbar">
+      <div class="field wide"><label for="advSupplier">المورد</label><input id="advSupplier" placeholder="اسم المورد"></div>
+      <div class="field"><label for="advDate">التاريخ</label><input type="date" id="advDate"></div>
+      <div class="field"><label for="advAmount">المبلغ</label><input type="number" id="advAmount" min="0" step="0.01"></div>
+      <div class="field"><label for="advMethod">طريقة الدفع</label><select id="advMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>اخرى</option></select></div>
+      <div class="field"><label for="advRef">المرجع</label><input id="advRef" placeholder="رقم التحويل / الشيك"></div>
+      <button type="button" id="advAddBtn">تسجيل الدفعة المقدمة</button>
+    </div>
+    <div class="toolbar">
+      <div class="field wide"><label for="allocAdvance">الدفعة غير المخصصة</label><select id="allocAdvance"></select></div>
+      <div class="field wide"><label for="allocInvoice">الفاتورة (يدوي)</label><select id="allocInvoice"></select></div>
+      <div class="field"><label for="allocAmount">مبلغ التخصيص</label><input type="number" id="allocAmount" min="0" step="0.01"></div>
+      <button type="button" id="allocManualBtn" class="secondary">تخصيص يدوي</button>
+      <button type="button" id="allocAutoBtn" class="secondary">تخصيص تلقائي على الاقدم</button>
+    </div>
+    <div id="advanceList" class="muted"></div>
+    <h3>مقترح دفعة واعتمادها</h3>
+    <div class="toolbar">
+      <div class="field wide"><label for="propSupplier">المورد</label><input id="propSupplier" placeholder="اسم المورد"></div>
+      <div class="field"><label for="propDate">تاريخ الدفع</label><input type="date" id="propDate"></div>
+      <div class="field"><label for="propAmount">النقد المدفوع</label><input type="number" id="propAmount" min="0" step="0.01"></div>
+      <div class="field"><label for="propDiscount">خصم تعجيل ماخوذ</label><input type="number" id="propDiscount" min="0" step="0.01" value="0"></div>
+      <div class="field"><label for="propMethod">الطريقة</label><select id="propMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>اخرى</option></select></div>
+      <div class="field"><label for="propRef">المرجع</label><input id="propRef"></div>
+      <div class="field"><label for="propBy">المعد</label><input id="propBy" placeholder="اسم المعد"></div>
+      <button type="button" id="propAddBtn">بناء مقترح الدفعة</button>
+    </div>
+    <div class="toolbar">
+      <div class="field"><label for="approverName">المعتمد (مختلف عن المعد)</label><input id="approverName" placeholder="اسم المعتمد"></div>
+      <div class="field wide"><label for="rejectReason">سبب الرفض عند الرفض</label><input id="rejectReason"></div>
+    </div>
+    <div id="proposalList" class="muted"></div>
+    <p class="muted">المقترح يوزع عند التنفيذ على اقدم الفواتير غير المحجوزة لنفس المورد. الخصم يخفض الصافي ولا يعد نقدا. المحجوز لا يدخل التخصيص التلقائي ولا تنفيذ المقترح.</p>
+  </section>
+
   <section class="panel" aria-labelledby="tableTitle">
     <h2 id="tableTitle">فواتير الموردين</h2>
     <div class="table-wrap">
@@ -277,7 +323,7 @@ button,a,input,select,textarea{transition:border-color .15s,background-color .15
           <th scope="col">الاستحقاق</th><th scope="col">المبلغ</th><th scope="col">المسدد</th>
           <th scope="col">استقطاع %</th><th scope="col">قيمة الاستقطاع</th><th scope="col">الصافي المستحق</th>
           <th scope="col">أيام التأخير</th><th scope="col">شريحة العمر</th><th scope="col">الأولوية</th>
-          <th scope="col">الحالة</th><th scope="col">الحجز / النزاع</th><th scope="col">السداد المخطط</th><th scope="col">ملاحظات</th><th scope="col" class="no-print">إجراءات</th>
+          <th scope="col">خصم التعجيل</th><th scope="col">الحالة</th><th scope="col">الحجز / النزاع</th><th scope="col">السداد المخطط</th><th scope="col">ملاحظات</th><th scope="col" class="no-print">إجراءات</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
       </table>
@@ -301,7 +347,7 @@ function withholdingValue(amount, ratePercent){
 function netDue(invoice){
   return round2((Number(invoice.amount)||0)
     - withholdingValue(invoice.amount, invoice.withholdingRate)
-    - (Number(invoice.paid)||0));
+    - (Number(invoice.paid)||0) - (Number(invoice.discountTaken)||0));
 }
 function parseDateOnly(s){
   if(!s) return null;
@@ -400,7 +446,7 @@ function sampleInvoices(today){
   function inv(id,supplier,no,invOff,dueOff,amount,paid,rate,notes,hold,plannedOff){
     return {id:id,supplier:supplier,invoiceNo:no,invoiceDate:offsetDate(today,invOff),
       dueDate:offsetDate(today,dueOff),amount:amount,paid:paid,withholdingRate:rate,notes:notes,
-      holdReason:hold||"none",plannedDate:(plannedOff==null?"":offsetDate(today,plannedOff))};
+      holdReason:hold||"none",plannedDate:(plannedOff==null?"":offsetDate(today,plannedOff)),discountRate:(id==="s6"?2:0),discountDate:(id==="s6"?offsetDate(today,5):""),discountTaken:0};
   }
   return [
     inv("s1","شركة النور للتوريدات (SAMPLE)","SMP-1001",-105,-75,85000,20000,1,"SAMPLE — متأخرة 61–90","none",2),
@@ -414,6 +460,76 @@ function sampleInvoices(today){
     inv("s9","شركة البيان للتوريدات (SAMPLE)","SMP-1009",-130,-100,54000,10000,1,"SAMPLE — متأخرة أكثر من 90","approval",null)
   ];
 }
+
+/* ===== v4: advances, allocation, payment approval, early discount (pure) ===== */
+function advanceUnallocated(a){ return round2((Number(a.amount)||0)-(Number(a.allocated)||0)); }
+function eligibleInvoices(invoices,supplier){ return invoices.filter(function(i){return i.supplier===supplier&&netDue(i)>0&&!isHeld(i);}).slice().sort(function(a,b){return String(a.dueDate).localeCompare(String(b.dueDate))||String(a.invoiceDate).localeCompare(String(b.invoiceDate));}); }
+function planAllocation(invoices,supplier,amount){
+  var left=round2(Number(amount)||0), lines=[];
+  eligibleInvoices(invoices,supplier).forEach(function(inv){ if(left<=0)return; var take=round2(Math.min(left,netDue(inv))); if(take>0){lines.push({invoiceId:inv.id,invoiceNo:inv.invoiceNo,amount:take}); left=round2(left-take);} });
+  return {lines:lines,allocated:round2((Number(amount)||0)-left),remainder:left};
+}
+function applyAdvanceAllocation(invoices,advance,invoiceId,amount,date){
+  var un=advanceUnallocated(advance), amt=round2(Number(amount)||0);
+  var inv=invoices.find(function(x){return x.id===invoiceId;});
+  if(!inv) return {ok:false,error:"الفاتورة غير موجودة"};
+  if(inv.supplier!==advance.supplier) return {ok:false,error:"التخصيص لنفس المورد فقط"};
+  if(isHeld(inv)) return {ok:false,error:"الفاتورة محجوزة"};
+  if(!(amt>0)) return {ok:false,error:"مبلغ التخصيص اكبر من صفر"};
+  if(amt>un+0.005) return {ok:false,error:"التخصيص اكبر من غير المخصص"};
+  if(amt>netDue(inv)+0.005) return {ok:false,error:"التخصيص اكبر من صافي الفاتورة"};
+  inv.paid=round2((Number(inv.paid)||0)+amt); advance.allocated=round2((Number(advance.allocated)||0)+amt);
+  return {ok:true,allocation:{id:"alloc-"+Date.now()+"-"+Math.round(Math.random()*9999),advanceId:advance.id,invoiceId:inv.id,supplier:advance.supplier,date:date||"",amount:amt}};
+}
+function earlyDiscountPotential(inv,asOf){
+  var rate=Number(inv.discountRate)||0;
+  if(rate<=0||!inv.discountDate||netDue(inv)<=0||isHeld(inv)) return 0;
+  if(daysBetween(asOf,inv.discountDate)<0) return 0;
+  return round2(netDue(inv)*rate/100);
+}
+function discountSummary(invoices,asOf){
+  var amount=0,count=0,expiring=0;
+  invoices.forEach(function(inv){var d=earlyDiscountPotential(inv,asOf); if(d>0){amount+=d;count++; var left=daysBetween(asOf,inv.discountDate); if(left>=0&&left<=7)expiring+=d;}});
+  return {amount:round2(amount),count:count,expiring7:round2(expiring)};
+}
+function validateProposal(invoices,p){
+  var errors=[];
+  if(!String(p.supplier||"").trim())errors.push("المورد مطلوب");
+  if(!parseDateLoose(p.date))errors.push("تاريخ الدفع غير صالح");
+  if(!(Number(p.amount)>=0)||isNaN(Number(p.amount)))errors.push("النقد لا يكون سالبا");
+  if(!(Number(p.discount)>=0)||isNaN(Number(p.discount)))errors.push("الخصم لا يكون سالبا");
+  if((Number(p.amount)||0)+(Number(p.discount)||0)<=0)errors.push("النقد والخصم لا يكونان صفرا معا");
+  if(!String(p.preparedBy||"").trim())errors.push("اسم المعد مطلوب");
+  var plan=planAllocation(invoices,p.supplier,(Number(p.amount)||0)+(Number(p.discount)||0));
+  if(plan.remainder>0.005)errors.push("النقد والخصم اكبر من صافي فواتير المورد غير المحجوزة بمقدار "+plan.remainder);
+  return errors;
+}
+function approveProposal(p,approver){
+  if(p.status!=="draft")return {ok:false,error:"المقترح ليس بانتظار الاعتماد"};
+  if(!String(approver||"").trim())return {ok:false,error:"اسم المعتمد مطلوب"};
+  if(String(approver).trim().toLowerCase()===String(p.preparedBy).trim().toLowerCase())return {ok:false,error:"المعتمد يجب ان يختلف عن المعد"};
+  p.status="approved"; p.approvedBy=String(approver).trim(); return {ok:true};
+}
+function rejectProposal(p,approver,reason){
+  if(p.status!=="draft")return {ok:false,error:"المقترح ليس بانتظار الاعتماد"};
+  if(!String(approver||"").trim())return {ok:false,error:"اسم المعتمد مطلوب"};
+  if(String(approver).trim().toLowerCase()===String(p.preparedBy).trim().toLowerCase())return {ok:false,error:"المعتمد يجب ان يختلف عن المعد"};
+  if(!String(reason||"").trim())return {ok:false,error:"سبب الرفض مطلوب"};
+  p.status="rejected"; p.approvedBy=String(approver).trim(); p.rejectReason=String(reason).trim(); return {ok:true};
+}
+function executeProposal(invoices,p){
+  if(p.status!=="approved")return {ok:false,error:"لا تنفيذ قبل الاعتماد"};
+  var errs=validateProposal(invoices,p); if(errs.length)return {ok:false,error:errs.join("؛ ")};
+  var cashLeft=round2(Number(p.amount)||0), discLeft=round2(Number(p.discount)||0), lines=[];
+  eligibleInvoices(invoices,p.supplier).forEach(function(inv){
+    if(cashLeft+discLeft<=0)return;
+    var need=netDue(inv), disc=round2(Math.min(discLeft,need)), cash=round2(Math.min(cashLeft,round2(need-disc)));
+    if(cash+disc>0){inv.paid=round2((Number(inv.paid)||0)+cash); inv.discountTaken=round2((Number(inv.discountTaken)||0)+disc); lines.push({invoiceId:inv.id,invoiceNo:inv.invoiceNo,cash:cash,discount:disc}); cashLeft=round2(cashLeft-cash); discLeft=round2(discLeft-disc);}
+  });
+  p.status="paid"; p.lines=lines; return {ok:true,lines:lines};
+}
+function sampleAdvances(today){ today=today||new Date(); return [{id:"adv-s1",supplier:"شركة النور للتوريدات (SAMPLE)",date:offsetDate(today,-5),amount:10000,allocated:0,method:"تحويل بنكي",reference:"SAMPLE-ADV-1",notes:"SAMPLE"}]; }
+function sampleProposals(today){ today=today||new Date(); return [{id:"prop-s1",supplier:"مؤسسة الأفق للمواد (SAMPLE)",date:offsetDate(today,6),amount:18000,discount:0,method:"تحويل بنكي",reference:"SAMPLE-PAY-1",preparedBy:"معد SAMPLE",approvedBy:"",status:"draft",lines:[]}]; }
 
 function bucketTotals(invoices, asOf){
   var out={"not-due":0,"1-30":0,"31-60":0,"61-90":0,"90+":0,"paid":0};
@@ -434,7 +550,7 @@ function supplierTotals(invoices){
     .sort(function(a,b){return b.total-a.total;});
 }
 /* CSV helpers (pure) */
-var CSV_HEADERS = ["supplier","invoice_no","invoice_date","due_date","amount","paid_amount","withholding_rate_percent","notes","hold_reason","planned_date"];
+var CSV_HEADERS = ["supplier","invoice_no","invoice_date","due_date","amount","paid_amount","withholding_rate_percent","notes","hold_reason","planned_date","discount_rate_percent","discount_date","discount_taken"];
 function csvEscape(v){
   var s = String(v==null?"":v);
   return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
@@ -442,7 +558,7 @@ function csvEscape(v){
 function invoicesToCsv(invoices){
   var lines = [CSV_HEADERS.join(",")];
   invoices.forEach(function(i){
-    lines.push([i.supplier,i.invoiceNo,i.invoiceDate,i.dueDate,i.amount,i.paid,i.withholdingRate,i.notes,i.holdReason||"none",i.plannedDate||""].map(csvEscape).join(","));
+    lines.push([i.supplier,i.invoiceNo,i.invoiceDate,i.dueDate,i.amount,i.paid,i.withholdingRate,i.notes,i.holdReason||"none",i.plannedDate||"",i.discountRate||0,i.discountDate||"",i.discountTaken||0].map(csvEscape).join(","));
   });
   return lines.join("\n")+"\n";
 }
@@ -479,7 +595,7 @@ function csvToInvoices(text){
       invoiceDate:get("invoice_date"), dueDate:get("due_date"),
       amount:Number(get("amount"))||0, paid:Number(get("paid_amount"))||0,
       withholdingRate:Number(get("withholding_rate_percent"))||0, notes:get("notes"),
-      holdReason:(HOLD_LABELS[get("hold_reason")]?get("hold_reason"):"none"), plannedDate:get("planned_date")
+      holdReason:(HOLD_LABELS[get("hold_reason")]?get("hold_reason"):"none"), plannedDate:get("planned_date"), discountRate:Number(get("discount_rate_percent"))||0, discountDate:get("discount_date"), discountTaken:Number(get("discount_taken"))||0
     });
   }
   return out;
@@ -522,7 +638,10 @@ function validateInvoice(inv, existing, ignoreId){
   if(!(Number(inv.amount)>0)) errors.push("مبلغ الفاتورة يجب أن يكون أكبر من صفر");
   if(Number(inv.paid)<0||isNaN(Number(inv.paid))) errors.push("المبلغ المسدد لا يكون سالبًا");
   if(Number(inv.withholdingRate)<0||Number(inv.withholdingRate)>100||isNaN(Number(inv.withholdingRate))) errors.push("نسبة الاستقطاع بين 0 و100");
-  if(Number(inv.amount)>0 && netDue(inv)<-0.005) errors.push("المسدد أكبر من المستحق بعد الاستقطاع");
+  if(Number(inv.amount)>0 && netDue(inv)<-0.005) errors.push("المسدد والخصم اكبر من المستحق بعد الاستقطاع");
+  if(Number(inv.discountRate||0)<0||Number(inv.discountRate||0)>100||isNaN(Number(inv.discountRate||0))) errors.push("نسبة خصم التعجيل بين 0 و100");
+  if(inv.discountDate && !parseDateLoose(inv.discountDate)) errors.push("تاريخ انتهاء الخصم غير صالح");
+  if(Number(inv.discountTaken||0)<0||isNaN(Number(inv.discountTaken||0))) errors.push("الخصم الماخوذ لا يكون سالبا");
   if(inv.holdReason && !HOLD_LABELS[inv.holdReason]) errors.push("سبب حجز غير معروف");
   var dup=(existing||[]).some(function(x){ return x.id!==ignoreId &&
     String(x.supplier).trim().toLowerCase()===String(inv.supplier).trim().toLowerCase() &&
@@ -540,6 +659,9 @@ var HEADER_ALIASES={
   withholdingRate:["withholding_rate_percent","withholding","withholding %","نسبة الاستقطاع","الاستقطاع %","استقطاع %"],
   notes:["notes","note","ملاحظات","ملاحظة"],
   holdReason:["hold_reason","hold","سبب الحجز","الحجز / النزاع","الحجز"],
+  discountRate:["discount_rate_percent","discount %","نسبة خصم التعجيل","خصم التعجيل %"],
+  discountDate:["discount_date","discount expiry","تاريخ انتهاء الخصم","ينتهي الخصم في"],
+  discountTaken:["discount_taken","الخصم الماخوذ","خصم ماخوذ"],
   plannedDate:["planned_date","planned date","تاريخ السداد المخطط","السداد المخطط"]
 };
 function headerIndexMap(row){
@@ -571,7 +693,7 @@ function rowsToInvoices(rows){
       invoiceDate:parseDateLoose(get("invoiceDate")),dueDate:parseDateLoose(get("dueDate")),
       amount:parseNumberLoose(get("amount")),paid:get("paid")===""?0:parseNumberLoose(get("paid")),
       withholdingRate:get("withholdingRate")===""?0:parseNumberLoose(get("withholdingRate")),
-      notes:get("notes"),holdReason:hold||"none",plannedDate:parseDateLoose(get("plannedDate"))};
+      notes:get("notes"),holdReason:hold||"none",plannedDate:parseDateLoose(get("plannedDate")),discountRate:get("discountRate")===""?0:parseNumberLoose(get("discountRate")),discountDate:parseDateLoose(get("discountDate")),discountTaken:get("discountTaken")===""?0:parseNumberLoose(get("discountTaken"))};
     var errs=validateInvoice(inv,out,null);
     if(hold===null) errs.push("سبب حجز غير معروف: "+get("holdReason"));
     if(get("plannedDate")&&!inv.plannedDate) errs.push("تاريخ السداد المخطط غير صالح");
@@ -581,9 +703,9 @@ function rowsToInvoices(rows){
   return {invoices:out,errors:errors};
 }
 function csvToInvoicesV3(text){ return rowsToInvoices(parseCsv(text)); }
-function makeBackup(invoices,snapshots){
-  return {app:"supplier-payables-aging-tracker",version:3,exportedAt:new Date().toISOString(),
-    invoices:invoices||[],snapshots:snapshots||[]};
+function makeBackup(invoices,snapshots,advances,proposals,allocations){
+  return {app:"supplier-payables-aging-tracker",version:4,exportedAt:new Date().toISOString(),
+    invoices:invoices||[],snapshots:snapshots||[],advances:advances||[],proposals:proposals||[],allocations:allocations||[]};
 }
 function validateBackup(data){
   if(!data||typeof data!=="object") return {ok:false,errors:["ملف النسخة الاحتياطية غير صالح."]};
@@ -597,13 +719,13 @@ function validateBackup(data){
       invoiceNo:String(inv.invoiceNo).trim(),invoiceDate:parseDateLoose(inv.invoiceDate),
       dueDate:parseDateLoose(inv.dueDate),amount:Number(inv.amount),paid:Number(inv.paid)||0,
       withholdingRate:Number(inv.withholdingRate)||0,notes:String(inv.notes||""),
-      holdReason:inv.holdReason||"none",plannedDate:parseDateLoose(inv.plannedDate)});
+      holdReason:inv.holdReason||"none",plannedDate:parseDateLoose(inv.plannedDate),discountRate:Number(inv.discountRate)||0,discountDate:parseDateLoose(inv.discountDate),discountTaken:Number(inv.discountTaken)||0});
   });
   return {ok:errors.length===0,errors:errors,invoices:clean,
-    snapshots:Array.isArray(data.snapshots)?data.snapshots:[]};
+    snapshots:Array.isArray(data.snapshots)?data.snapshots:[],advances:Array.isArray(data.advances)?data.advances:[],proposals:Array.isArray(data.proposals)?data.proposals:[],allocations:Array.isArray(data.allocations)?data.allocations:[]};
 }
 function xmlEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-function buildExcelXml(invoices,asOf){
+function buildExcelXml(invoices,asOf,advances,proposals){
   var k=computeKpis(invoices,asOf), bt=bucketTotals(invoices,asOf);
   var sheets=[
     {name:"ملخص",headers:["المؤشر","القيمة"],rows:[
@@ -617,6 +739,9 @@ function buildExcelXml(invoices,asOf){
        HOLD_LABELS[i.holdReason||"none"],i.plannedDate||"",i.notes||""];})},
     {name:"الموردون",headers:["المورد","الصافي المستحق المفتوح"],
      rows:supplierTotals(invoices).map(function(x){return [x.supplier,x.total];})},
+    {name:"دفعات واعتماد",headers:["النوع","المورد","التاريخ","المبلغ / النقد","المخصص / الخصم","غير المخصص / الحالة","المرجع","المعد","المعتمد"],
+     rows:(advances||[]).map(function(a){return ["دفعة مقدمة",a.supplier,a.date,Number(a.amount),Number(a.allocated)||0,advanceUnallocated(a),a.reference||"","",""];})
+       .concat((proposals||[]).map(function(pr){return ["مقترح دفعة",pr.supplier,pr.date,Number(pr.amount),Number(pr.discount)||0,pr.status,pr.reference||"",pr.preparedBy||"",pr.approvedBy||""];}))},
     {name:"شرائح الأعمار",headers:["الشريحة","الصافي المستحق"],rows:[
       ["غير مستحقة بعد",bt["not-due"]],["1–30 يوم",bt["1-30"]],["31–60 يوم",bt["31-60"]],
       ["61–90 يوم",bt["61-90"]],["أكثر من 90 يوم",bt["90+"]]]}
@@ -647,25 +772,26 @@ function buildExcelXml(invoices,asOf){
 if(typeof module!=="undefined" && module.exports){
   module.exports={round2:round2,withholdingValue:withholdingValue,netDue:netDue,daysBetween:daysBetween,
     daysOverdue:daysOverdue,agingBucket:agingBucket,paymentPriority:paymentPriority,invoiceStatus:invoiceStatus,
-    computeKpis:computeKpis,isHeld:isHeld,heldTotals:heldTotals,paymentRun:paymentRun,statementReconciliation:statementReconciliation,agingSnapshot:agingSnapshot,snapshotDelta:snapshotDelta,HOLD_LABELS:HOLD_LABELS,bucketTotals:bucketTotals,priorityTotals:priorityTotals,supplierTotals:supplierTotals,sampleInvoices:sampleInvoices,invoicesToCsv:invoicesToCsv,csvToInvoices:csvToInvoices,parseCsv:parseCsv,validateInvoice:validateInvoice,rowsToInvoices:rowsToInvoices,csvToInvoicesV3:csvToInvoicesV3,parseDateLoose:parseDateLoose,parseNumberLoose:parseNumberLoose,makeBackup:makeBackup,validateBackup:validateBackup,buildExcelXml:buildExcelXml,headerIndexMap:headerIndexMap};
+    computeKpis:computeKpis,isHeld:isHeld,heldTotals:heldTotals,paymentRun:paymentRun,statementReconciliation:statementReconciliation,agingSnapshot:agingSnapshot,snapshotDelta:snapshotDelta,HOLD_LABELS:HOLD_LABELS,bucketTotals:bucketTotals,priorityTotals:priorityTotals,supplierTotals:supplierTotals,sampleInvoices:sampleInvoices,invoicesToCsv:invoicesToCsv,csvToInvoices:csvToInvoices,parseCsv:parseCsv,validateInvoice:validateInvoice,rowsToInvoices:rowsToInvoices,csvToInvoicesV3:csvToInvoicesV3,parseDateLoose:parseDateLoose,parseNumberLoose:parseNumberLoose,makeBackup:makeBackup,validateBackup:validateBackup,buildExcelXml:buildExcelXml,headerIndexMap:headerIndexMap,advanceUnallocated:advanceUnallocated,planAllocation:planAllocation,applyAdvanceAllocation:applyAdvanceAllocation,earlyDiscountPotential:earlyDiscountPotential,discountSummary:discountSummary,validateProposal:validateProposal,approveProposal:approveProposal,rejectProposal:rejectProposal,executeProposal:executeProposal,sampleAdvances:sampleAdvances,sampleProposals:sampleProposals};
 }
 
 /* ===== Browser app (skipped when loaded headlessly) ===== */
 if(typeof document!=="undefined"){
 (function(){
   var STORAGE_KEY="supplier-payables-aging-tracker-v1"; var SNAP_KEY="supplier-payables-aging-snapshots-v2"; var snapshots=[];
-  var invoices=[];
+  var invoices=[]; var advances=[]; var proposals=[]; var allocations=[]; var V4_KEY="supplier-payables-v4";
   var $=function(id){return document.getElementById(id);};
   function fmt(n){ return Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
   function asOf(){ return $("asOf").value || toISODate(new Date()); }
-  function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices)); }catch(e){} }
+  function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(invoices)); localStorage.setItem(V4_KEY,JSON.stringify({advances:advances,proposals:proposals,allocations:allocations})); }catch(e){} }
   function load(){
+    try{var v4=JSON.parse(localStorage.getItem(V4_KEY)||"null"); if(v4){advances=Array.isArray(v4.advances)?v4.advances:[];proposals=Array.isArray(v4.proposals)?v4.proposals:[];allocations=Array.isArray(v4.allocations)?v4.allocations:[];}}catch(e){}
     try{
       var raw=localStorage.getItem(STORAGE_KEY);
       if(raw){ var parsed=JSON.parse(raw); if(Array.isArray(parsed)){ invoices=parsed; return; } }
     }catch(e){}
-    invoices=[]; save(); /* v3: explicit empty start; existing saved data above is preserved */
+    invoices=[]; save();
   }
   function setMsg(t){ $("statusMsg").textContent=t||""; }
   function render(){
@@ -680,7 +806,11 @@ if(typeof document!=="undefined"){
       +" · المتأخر "+fmt(k.overdueAmount)+" · يستحق خلال 7 أيام "+fmt(k.dueNext7)
       +" · فواتير مفتوحة "+k.openCount+" · محجوز/متنازع "+fmt(k.heldAmount)
       +" · خطة سداد 7 أيام "+fmt(k.paymentRun7)+".";
-    renderV2(date,k);
+    var advUn=advances.reduce(function(t,a){return t+advanceUnallocated(a);},0), ds=discountSummary(invoices,date), pend=proposals.filter(function(x){return x.status==="draft";});
+    $("kpiAdv").textContent=fmt(advUn); $("kpiAdvHint").textContent=advances.filter(function(a){return advanceUnallocated(a)>0;}).length+" دفعة بها رصيد غير مخصص";
+    $("kpiDisc").textContent=fmt(ds.amount); $("kpiDiscHint").textContent=ds.count+" فاتورة · ينتهي خلال 7 أيام "+fmt(ds.expiring7);
+    $("kpiProp").textContent=fmt(pend.reduce(function(t,x){return t+Number(x.amount||0);},0)); $("kpiPropHint").textContent=pend.length+" مقترح بانتظار الاعتماد";
+    renderV2(date,k); renderV4(date);
     renderCharts(date);
     var q=$("search").value.trim().toLowerCase(), bucket=$("bucketFilter").value;
     var prFilter=$("priorityFilter").value, stFilter=$("statusFilter").value, holdFilter=$("holdFilter").value;
@@ -706,6 +836,7 @@ if(typeof document!=="undefined"){
         +"<td class='num'>"+(net<=0?"—":d)+"</td>"
         +"<td>"+esc(BUCKET_LABELS[agingBucket(inv,date)])+"</td>"
         +"<td><span class='pill "+pillClass+"'>"+esc(PRIORITY_LABELS[pr])+"</span></td>"
+        + "<td class='num'>"+(earlyDiscountPotential(inv,date)>0?fmt(earlyDiscountPotential(inv,date))+" حتى "+esc(inv.discountDate):(Number(inv.discountTaken)>0?"ماخوذ "+fmt(inv.discountTaken):"—"))+"</td>"
         + "<td>"+esc(invoiceStatus(inv,date))+"</td>"
         +"<td>"+esc(HOLD_LABELS[inv.holdReason]||"بدون حجز")+"</td><td class='num'>"+esc(inv.plannedDate||"—")+"</td>"
         +"<td class='notes'>"+esc(inv.notes||"")+"</td>"
@@ -732,6 +863,24 @@ if(typeof document!=="undefined"){
       var last=snapshots[snapshots.length-1], prev=snapshots.length>1?snapshots[snapshots.length-2]:null, d=snapshotDelta(last,prev);
       $("snapshotList").textContent="آخر لقطة "+last.date+": إجمالي "+fmt(last.totalNet)+"، متأخر "+fmt(last.overdueAmount)+"، محجوز "+fmt(last.heldAmount)+", مفتوحة "+last.openCount+(d?(" — التغير عن اللقطة السابقة: إجمالي "+fmt(d.totalNet)+"، متأخر "+fmt(d.overdueAmount)+"، محجوز "+fmt(d.heldAmount)):"")+" ("+snapshots.length+" لقطة محفوظة محلياً)";
     }
+  }
+
+  function renderV4(date){
+    var advSel=$("allocAdvance"), curA=advSel.value;
+    advSel.innerHTML=advances.filter(function(a){return advanceUnallocated(a)>0;}).map(function(a){return "<option value='"+esc(a.id)+"'>"+esc(a.supplier)+" — "+esc(a.date)+" — غير مخصص "+fmt(advanceUnallocated(a))+"</option>";}).join("");
+    if(curA)advSel.value=curA;
+    var invSel=$("allocInvoice"), curI=invSel.value, adv=advances.find(function(a){return a.id===advSel.value;});
+    invSel.innerHTML=(adv?eligibleInvoices(invoices,adv.supplier):[]).map(function(i){return "<option value='"+esc(i.id)+"'>"+esc(i.invoiceNo)+" — صافي "+fmt(netDue(i))+" — استحقاق "+esc(i.dueDate)+"</option>";}).join("");
+    if(curI)invSel.value=curI;
+    $("advanceList").innerHTML=advances.length?advances.map(function(a){return "<p><strong>"+esc(a.supplier)+"</strong> · "+esc(a.date)+" · دفعة "+fmt(a.amount)+" · مخصص "+fmt(a.allocated||0)+" · <strong>غير مخصص "+fmt(advanceUnallocated(a))+"</strong> · "+esc(a.method||"")+" "+esc(a.reference||"")+"</p>";}).join(""):"لا توجد دفعات مقدمة مسجلة.";
+    var labels={draft:"بانتظار الاعتماد",approved:"معتمد جاهز للتنفيذ",rejected:"مرفوض",paid:"منفذ"};
+    $("proposalList").innerHTML=proposals.length?proposals.map(function(pr){
+      var plan=planAllocation(invoices,pr.supplier,(Number(pr.amount)||0)+(Number(pr.discount)||0));
+      var detail=pr.status==="paid"&&pr.lines?pr.lines.map(function(l){return l.invoiceNo+": نقد "+fmt(l.cash)+(l.discount?" + خصم "+fmt(l.discount):"");}).join("، "):plan.lines.map(function(l){return l.invoiceNo+": "+fmt(l.amount);}).join("، ");
+      return "<p><strong>"+esc(pr.supplier)+"</strong> · "+esc(pr.date)+" · نقد "+fmt(pr.amount)+(Number(pr.discount)?" + خصم "+fmt(pr.discount):"")+" · "+esc(labels[pr.status]||pr.status)+" · معد "+esc(pr.preparedBy)+(pr.approvedBy?" · معتمد "+esc(pr.approvedBy):"")+(pr.rejectReason?" · سبب الرفض "+esc(pr.rejectReason):"")+"<br><span class='muted'>"+esc(detail||"لا توزيع متاح")+"</span> "
+      +(pr.status==="draft"?"<button type='button' class='small secondary' data-approve='"+esc(pr.id)+"'>اعتماد</button> <button type='button' class='small danger-btn' data-reject='"+esc(pr.id)+"'>رفض</button>":"")
+      +(pr.status==="approved"?"<button type='button' class='small' data-execute='"+esc(pr.id)+"'>تنفيذ السداد</button>":"")+"</p>";
+    }).join(""):"لا توجد مقترحات دفع.";
   }
   function barRows(items){
     var max=Math.max.apply(null, items.map(function(x){return x.value;}).concat([1]));
@@ -768,7 +917,7 @@ if(typeof document!=="undefined"){
     })):"<p class='muted'>لا توجد مستحقات مفتوحة.</p>";
   }
   function resetForm(){
-    $("invoiceForm").reset(); $("fId").value=""; $("fPaid").value="0"; $("fWithholding").value="0";
+    $("invoiceForm").reset(); $("fId").value=""; $("fPaid").value="0"; $("fWithholding").value="0"; $("fDiscRate").value="0"; $("fDiscDate").value="";
     $("fInvoiceDate").value=toISODate(new Date());
     $("saveBtn").textContent="حفظ الفاتورة";
   }
@@ -779,7 +928,7 @@ if(typeof document!=="undefined"){
       supplier:$("fSupplier").value.trim(), invoiceNo:$("fInvoiceNo").value.trim(),
       invoiceDate:$("fInvoiceDate").value, dueDate:$("fDueDate").value,
       amount:Number($("fAmount").value)||0, paid:Number($("fPaid").value)||0,
-      withholdingRate:Number($("fWithholding").value)||0, notes:$("fNotes").value.trim(), holdReason:$("fHold").value, plannedDate:$("fPlanned").value
+      withholdingRate:Number($("fWithholding").value)||0, notes:$("fNotes").value.trim(), holdReason:$("fHold").value, plannedDate:$("fPlanned").value, discountRate:Number($("fDiscRate").value)||0, discountDate:$("fDiscDate").value, discountTaken:(invoices.find(function(x){return x.id===$("fId").value;})||{}).discountTaken||0
     };
     var formErrors=validateInvoice(inv,invoices,inv.id);
     if(formErrors.length){ setMsg("لم يتم الحفظ: "+formErrors.join("؛ ")+"."); return; }
@@ -796,12 +945,13 @@ if(typeof document!=="undefined"){
       $("fId").value=inv.id; $("fSupplier").value=inv.supplier; $("fInvoiceNo").value=inv.invoiceNo;
       $("fInvoiceDate").value=inv.invoiceDate; $("fDueDate").value=inv.dueDate;
       $("fAmount").value=inv.amount; $("fPaid").value=inv.paid;
-      $("fWithholding").value=inv.withholdingRate; $("fNotes").value=inv.notes||""; $("fHold").value=inv.holdReason||"none"; $("fPlanned").value=inv.plannedDate||"";
+      $("fWithholding").value=inv.withholdingRate; $("fNotes").value=inv.notes||""; $("fHold").value=inv.holdReason||"none"; $("fPlanned").value=inv.plannedDate||""; $("fDiscRate").value=inv.discountRate||0; $("fDiscDate").value=inv.discountDate||"";
       $("saveBtn").textContent="حفظ التعديل";
       $("fSupplier").focus();
     }
     if(delId){
       var target=invoices.find(function(x){return x.id===delId;});
+      if(target && allocations.some(function(a){return a.invoiceId===target.id;})){ setMsg("لا تحذف فاتورة خصصت لها دفعة مقدمة حتى لا ينكسر التتبع."); return; }
       if(target && window.confirm("حذف فاتورة "+target.invoiceNo+" للمورد "+target.supplier+"؟")){
         invoices=invoices.filter(function(x){return x.id!==delId;});
         save(); render(); setMsg("تم حذف الفاتورة.");
@@ -823,12 +973,12 @@ if(typeof document!=="undefined"){
     setMsg("تم تصدير "+invoices.length+" فاتورة إلى CSV.");
   });
   $("exportExcelBtn").addEventListener("click",function(){
-    downloadBlob(new Blob(["\uFEFF"+buildExcelXml(invoices,asOf())],
+    downloadBlob(new Blob(["\uFEFF"+buildExcelXml(invoices,asOf(),advances,proposals)],
       {type:"application/vnd.ms-excel;charset=utf-8"}),"supplier-payables-"+asOf()+".xls");
     setMsg("تم تصدير تقرير Excel منسق (ملخص/فواتير/موردون/شرائح أعمار).");
   });
   $("backupBtn").addEventListener("click",function(){
-    downloadBlob(new Blob([JSON.stringify(makeBackup(invoices,snapshots),null,2)],
+    downloadBlob(new Blob([JSON.stringify(makeBackup(invoices,snapshots,advances,proposals,allocations),null,2)],
       {type:"application/json;charset=utf-8"}),"supplier-payables-backup-"+asOf()+".json");
     setMsg("تم تنزيل نسخة JSON الاحتياطية ("+invoices.length+" فاتورة). احفظها في مكان آمن.");
   });
@@ -840,7 +990,7 @@ if(typeof document!=="undefined"){
       var v=validateBackup(data);
       if(!v.ok){ setMsg("لم يتم الاستعادة: "+v.errors.slice(0,5).join("؛ ")); return; }
       if(!window.confirm("استعادة نسخة احتياطية فيها "+v.invoices.length+" فاتورة واستبدال البيانات الحالية؟")) return;
-      invoices=v.invoices; snapshots=v.snapshots; save(); saveSnapshots(); resetForm(); render();
+      invoices=v.invoices; snapshots=v.snapshots; advances=v.advances||[]; proposals=v.proposals||[]; allocations=v.allocations||[]; save(); saveSnapshots(); resetForm(); render();
       setMsg("تمت استعادة النسخة الاحتياطية: "+invoices.length+" فاتورة.");
     }).catch(function(){ setMsg("تعذّرت قراءة ملف النسخة الاحتياطية."); });
   });
@@ -942,7 +1092,7 @@ if(typeof document!=="undefined"){
     var apply=$("importApplyBtn");
     if(apply) apply.addEventListener("click",function(){
       if(!pendingImport) return;
-      invoices=pendingImport.invoices; pendingImport=null; $("importPreview").innerHTML="";
+      invoices=pendingImport.invoices; allocations=[]; pendingImport=null; $("importPreview").innerHTML="";
       save(); resetForm(); render(); setMsg("تم استيراد "+invoices.length+" فاتورة.");
     });
   }
@@ -962,17 +1112,50 @@ if(typeof document!=="undefined"){
       }).catch(fail);
     }
   });
+
+  $("advAddBtn").addEventListener("click",function(){
+    var a={id:"adv-"+Date.now(),supplier:$("advSupplier").value.trim(),date:$("advDate").value,amount:Number($("advAmount").value)||0,allocated:0,method:$("advMethod").value,reference:$("advRef").value.trim()};
+    if(!a.supplier||!a.date||!(a.amount>0)){setMsg("الدفعة المقدمة تحتاج موردا وتاريخا ومبلغا اكبر من صفر.");return;}
+    advances.push(a); save(); render(); setMsg("تم تسجيل دفعة مقدمة غير مخصصة للمورد "+a.supplier+".");
+  });
+  $("allocAdvance").addEventListener("change",render);
+  $("allocManualBtn").addEventListener("click",function(){
+    var a=advances.find(function(x){return x.id===$("allocAdvance").value;}); if(!a){setMsg("اختر دفعة مقدمة بها رصيد.");return;}
+    var r=applyAdvanceAllocation(invoices,a,$("allocInvoice").value,Number($("allocAmount").value),asOf());
+    if(!r.ok){setMsg("لم يتم التخصيص: "+r.error);return;}
+    allocations.push(r.allocation); save(); render(); setMsg("تم تخصيص "+fmt(r.allocation.amount)+" من الدفعة المقدمة.");
+  });
+  $("allocAutoBtn").addEventListener("click",function(){
+    var a=advances.find(function(x){return x.id===$("allocAdvance").value;}); if(!a){setMsg("اختر دفعة مقدمة بها رصيد.");return;}
+    var plan=planAllocation(invoices,a.supplier,advanceUnallocated(a)), done=0;
+    plan.lines.forEach(function(l){var r=applyAdvanceAllocation(invoices,a,l.invoiceId,l.amount,asOf()); if(r.ok){allocations.push(r.allocation);done+=l.amount;}});
+    save(); render(); setMsg(done?"تم التخصيص التلقائي على الاقدم بمبلغ "+fmt(done)+" والباقي غير مخصص "+fmt(advanceUnallocated(a))+"." :"لا فواتير مؤهلة للتخصيص.");
+  });
+  $("propAddBtn").addEventListener("click",function(){
+    var pr={id:"prop-"+Date.now(),supplier:$("propSupplier").value.trim(),date:$("propDate").value,amount:Number($("propAmount").value)||0,discount:Number($("propDiscount").value)||0,method:$("propMethod").value,reference:$("propRef").value.trim(),preparedBy:$("propBy").value.trim(),approvedBy:"",status:"draft",lines:[]};
+    var errs=validateProposal(invoices,pr); if(errs.length){setMsg("لم يبن المقترح: "+errs.join("؛ "));return;}
+    proposals.push(pr); save(); render(); setMsg("تم بناء مقترح الدفعة وبانتظار اعتماد شخص مختلف عن المعد.");
+  });
+  $("proposalList").addEventListener("click",function(e){
+    var id=e.target.getAttribute&& (e.target.getAttribute("data-approve")||e.target.getAttribute("data-reject")||e.target.getAttribute("data-execute"));
+    if(!id)return; var pr=proposals.find(function(x){return x.id===id;}); if(!pr)return; var r;
+    if(e.target.getAttribute("data-approve"))r=approveProposal(pr,$("approverName").value);
+    else if(e.target.getAttribute("data-reject"))r=rejectProposal(pr,$("approverName").value,$("rejectReason").value);
+    else r=executeProposal(invoices,pr);
+    if(!r.ok){setMsg(r.error);return;}
+    save(); render(); setMsg(pr.status==="paid"?"تم تنفيذ السداد وتوزيعه على الفواتير.":pr.status==="approved"?"تم اعتماد مقترح الدفعة.":"تم رفض مقترح الدفعة بسبب مسجل.");
+  });
   $("printBtn").addEventListener("click",function(){ window.print(); });
   $("restoreBtn").addEventListener("click",function(){
     if(!window.confirm("تحميل بيانات SAMPLE التجريبية المُعلَّمة واستبدال البيانات الحالية؟ نزّل نسخة JSON أولًا إن احتجتها.")) return;
-    invoices=sampleInvoices(new Date()); save(); resetForm(); render();
+    invoices=sampleInvoices(new Date()); advances=sampleAdvances(new Date()); proposals=sampleProposals(new Date()); allocations=[]; save(); resetForm(); render();
     setMsg("تم تحميل بيانات SAMPLE التجريبية (تواريخ نسبية لليوم). امسحها قبل إدخال بياناتك الفعلية.");
   });
   $("clearBtn").addEventListener("click",function(){
-    if(!window.confirm("مسح كل الفواتير ولقطات الأعمار نهائيًا من هذا المتصفح؟ نزّل نسخة JSON أولًا إن احتجتها.")) return;
+    if(!window.confirm("مسح كل الفواتير والدفعات والمقترحات ولقطات الأعمار نهائيًا من هذا المتصفح؟ نزّل نسخة JSON أولًا إن احتجتها.")) return;
     var typed=window.prompt("للتأكيد النهائي اكتب: مسح");
     if(typed===null||typed.trim()!=="مسح"){ setMsg("تم إلغاء المسح — لم يُحذف شيء."); return; }
-    invoices=[]; snapshots=[]; save(); saveSnapshots(); resetForm(); render();
+    invoices=[]; snapshots=[]; advances=[]; proposals=[]; allocations=[]; save(); saveSnapshots(); resetForm(); render();
     setMsg("تم مسح كل البيانات. التطبيق فارغ وجاهز لبياناتك.");
   });
   $("snapshotBtn").addEventListener("click",function(){
@@ -980,7 +1163,7 @@ if(typeof document!=="undefined"){
     snapshots=snapshots.filter(function(x){return x.date!==snap.date;}); snapshots.push(snap); saveSnapshots(); render();
     setMsg("تم حفظ لقطة أعمار "+snap.date+" محلياً.");
   });
-  $("asOf").value=toISODate(new Date());
+  $("asOf").value=toISODate(new Date()); $("advDate").value=toISODate(new Date()); $("propDate").value=toISODate(new Date());
   load(); loadSnapshots(); resetForm(); render();
 })();
 }

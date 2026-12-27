@@ -48,7 +48,7 @@ def main() -> int:
                    "snapshotBtn", "paymentRun", "statementReconciliation", "agingSnapshot",
                    "exportExcelBtn", "backupBtn", "restoreJsonBtn", "guideBtn", "guidePanel",
                    "importPreview", "printReport", "rowsToInvoices", "validateBackup",
-                   "buildExcelXml", "الإصدار 3", "يبدأ فارغًا", "اكتب: مسح",
+                   "buildExcelXml", "الإصدار 4", "kpiAdv", "kpiDisc", "kpiProp", "allocAutoBtn", "propAddBtn", "applyAdvanceAllocation", "executeProposal", "يبدأ فارغًا", "اكتب: مسح",
                    "localStorage", "@media print", "overflow-x:auto", "SAMPLE"):
         check(f"html contains: {marker}", marker in html)
 
@@ -69,7 +69,7 @@ def main() -> int:
     check("csv headers", rows and list(rows[0].keys()) == [
         "supplier", "invoice_no", "invoice_date", "due_date", "amount",
         "paid_amount", "withholding_rate_percent", "notes",
-        "hold_reason", "planned_date"])
+        "hold_reason", "planned_date", "discount_rate_percent", "discount_date", "discount_taken"])
     check("csv has 9 SAMPLE rows", len(rows) == 9 and
           all("SAMPLE" in r["notes"] for r in rows))
 
@@ -182,6 +182,35 @@ const xml=m.buildExcelXml(seed,asOf);
 assert.ok(xml.includes('ss:Name="ملخص"')&&xml.includes('ss:Name="الفواتير"'));
 assert.ok(xml.includes('ss:Name="الموردون"')&&xml.includes('ss:Name="شرائح الأعمار"'));
 assert.ok(xml.includes("296969")&&xml.includes("SMP-1001"));
+// v4 advances allocation approval discount
+const adv=m.sampleAdvances(new Date(2026,11,26))[0];
+assert.strictEqual(m.advanceUnallocated(adv),10000);
+let plan=m.planAllocation(seed,adv.supplier,70000);
+assert.deepStrictEqual(plan.lines.map(x=>x.invoiceNo),["SMP-1001","SMP-1005"]);
+assert.strictEqual(plan.allocated,70000); assert.strictEqual(plan.remainder,0);
+let seed2=JSON.parse(JSON.stringify(seed)); let adv2=JSON.parse(JSON.stringify(adv));
+let ares=m.applyAdvanceAllocation(seed2,adv2,"s1",10000,asOf);
+assert.strictEqual(ares.ok,true); assert.strictEqual(m.netDue(seed2[0]),54150); assert.strictEqual(m.advanceUnallocated(adv2),0);
+assert.strictEqual(m.applyAdvanceAllocation(seed2,adv2,"s5",1,asOf).ok,false);
+assert.strictEqual(m.applyAdvanceAllocation(seed,JSON.parse(JSON.stringify(adv)),"s2",100,asOf).ok,false);
+assert.strictEqual(m.earlyDiscountPotential(seed[5],asOf),375);
+assert.deepStrictEqual(m.discountSummary(seed,asOf),{amount:375,count:1,expiring7:375});
+let prop={supplier:seed[5].supplier,date:asOf,amount:18375,discount:375,method:"تحويل",reference:"T",preparedBy:"Ahmed",status:"draft",lines:[]};
+assert.strictEqual(m.validateProposal(seed,prop).length,0);
+assert.strictEqual(m.executeProposal(seed,prop).ok,false);
+assert.strictEqual(m.approveProposal(prop,"Ahmed").ok,false);
+assert.strictEqual(m.approveProposal(prop,"Manager").ok,true);
+let seed3=JSON.parse(JSON.stringify(seed)); let prop2=JSON.parse(JSON.stringify(prop));
+assert.strictEqual(m.executeProposal(seed3,prop2).ok,true);
+assert.strictEqual(m.netDue(seed3[5]),0); assert.strictEqual(seed3[5].paid,18375); assert.strictEqual(seed3[5].discountTaken,375);
+let prop3={supplier:seed[0].supplier,date:asOf,amount:1000,discount:0,preparedBy:"A",status:"draft"};
+assert.strictEqual(m.rejectProposal(prop3,"B","").ok,false);
+assert.strictEqual(m.rejectProposal(prop3,"B","نقص مستند").ok,true);
+const backup4=m.makeBackup(seed,[snap],[adv],[prop3],[]);
+const restored4=m.validateBackup(JSON.parse(JSON.stringify(backup4)));
+assert.strictEqual(restored4.ok,true); assert.strictEqual(restored4.advances.length,1); assert.strictEqual(restored4.proposals.length,1);
+const xml4=m.buildExcelXml(seed,asOf,[adv],[prop3]);
+assert.ok(xml4.includes('ss:Name="دفعات واعتماد"'));
 console.log("JS logic assertions passed");
 """, encoding="utf-8")
             proc = subprocess.run([node, str(runner), str(app_js)],
@@ -208,7 +237,7 @@ console.log("JS logic assertions passed");
             if out.is_file():
                 wb = load_workbook(out)
                 check("workbook sheets", wb.sheetnames ==
-                      ["شرح", "لوحة المؤشرات", "إدخال", "تقرير", "فحوصات"],
+                      ["Home", "لوحة المؤشرات", "إدخال", "دفعات واعتماد", "تقرير", "فحوصات", "شرح"],
                       str(wb.sheetnames))
                 inp, rep, chk, dash = (wb["إدخال"], wb["تقرير"],
                                        wb["فحوصات"], wb["لوحة المؤشرات"])
@@ -241,7 +270,7 @@ console.log("JS logic assertions passed");
                       and len(dash._charts) >= 2)
                 check("checks are zero-difference formulas",
                       all(str(chk.cell(row=r, column=3).value).startswith("=IF(ABS")
-                          for r in range(3, 10)))
+                          for r in range(3, 13)))
 
     print()
     if FAILURES:

@@ -57,8 +57,8 @@ FIRST_ROW, LAST_ROW = 4, 33          # data rows on إدخال (spare capacity i
 TOTAL_ROW = LAST_ROW + 1             # 34
 HEADERS = ["المورد", "رقم الفاتورة", "تاريخ الفاتورة", "تاريخ الاستحقاق", "مبلغ الفاتورة",
            "المبلغ المسدد", "نسبة الاستقطاع", "قيمة الاستقطاع", "الصافي المستحق",
-           "أيام التأخير", "شريحة العمر", "أولوية السداد", "الحالة", "ملاحظات", "سبب الحجز / النزاع", "تاريخ السداد المخطط", "ضمن خطة سداد 7 أيام"]
-WIDTHS = [30, 15, 15, 16, 16, 15, 14, 16, 17, 13, 15, 14, 16, 34, 20, 18, 20]
+           "أيام التأخير", "شريحة العمر", "أولوية السداد", "الحالة", "ملاحظات", "سبب الحجز / النزاع", "تاريخ السداد المخطط", "ضمن خطة سداد 7 أيام", "خصم تعجيل %", "ينتهي الخصم في", "خصم ماخوذ", "خصم متاح"]
+WIDTHS = [30, 15, 15, 16, 16, 15, 14, 16, 17, 13, 15, 14, 16, 34, 20, 18, 20, 14, 16, 14, 14]
 
 
 def style_title(ws, cell_range, text):
@@ -104,18 +104,18 @@ def build(output: Path) -> Path:
 
     # ---------- شرح ----------
     ws = wb.active
-    ws.title = "شرح"
+    ws.title = "Home"
     setup_sheet(ws, landscape=False)
     ws.column_dimensions["A"].width = 28
     ws.column_dimensions["B"].width = 95
-    style_title(ws, "A1:B1", "متتبّع أعمار مستحقات الموردين — SAMPLE")
+    style_title(ws, "A1:B1", "متتبع مستحقات الموردين الاصدار 4 — SAMPLE")
     lines = [
-        ("الهدف", "تتبّع فواتير الموردين: الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، أولوية السداد، أسباب الحجز/النزاع، وخطة سداد 7 أيام. الإصدار 2 — 2026-12-26."),
+        ("الهدف", "تتبّع فواتير الموردين: الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، أولوية السداد، أسباب الحجز/النزاع، وخطة سداد 7 أيام. الاصدار 4 — 2026-12-27: دفعات مقدمة وتخصيص واعتماد دفع وخصم تعجيل."),
         ("الحجز وخطة السداد", "عمود «سبب الحجز / النزاع» قائمة اختيار؛ الفاتورة المحجوزة لا تدخل خطة السداد. «ضمن خطة سداد 7 أيام» = الصافي إذا كانت مفتوحة وغير محجوزة وتاريخها المخطط من «حتى تاريخ» وحتى 7 أيام بعده، وإلا صفر."),
         ("البيانات", "كل البيانات هنا تجريبية (SAMPLE) بأسماء ومبالغ افتراضية، ولا تمثل أي شركة أو مورد حقيقي."),
         ("الألوان", "الأصفر = إدخال يدوي. الأزرق = معادلات محسوبة، لا تكتب فوقها."),
         ("أين أدخل؟", "في شيت «إدخال» فقط: المورد، رقم الفاتورة، التاريخان، المبلغ، المسدد، نسبة الاستقطاع، الملاحظات. وعدّل «حتى تاريخ» في الخلية B2."),
-        ("المعادلة الأساسية", "قيمة الاستقطاع = مبلغ الفاتورة × نسبة الاستقطاع. الصافي المستحق = المبلغ − الاستقطاع − المسدد."),
+        ("المعادلة الأساسية", "قيمة الاستقطاع = مبلغ الفاتورة × نسبة الاستقطاع. الصافي المستحق = المبلغ − الاستقطاع − المسدد − الخصم الماخوذ."),
         ("شرائح العمر", "غير مستحقة بعد / 1–30 / 31–60 / 61–90 / أكثر من 90 يوم تأخير (للفواتير المفتوحة فقط)."),
         ("أولوية السداد", "عاجلة: متأخرة أكثر من 30 يوماً، أو تستحق خلال 3 أيام وصافيها 50,000 أو أكثر. متوسطة: متأخرة 1–30 يوماً أو تستحق خلال 7 أيام. عادية: ما عدا ذلك."),
         ("لوحة المؤشرات", "شيت «لوحة المؤشرات» يعرض KPIs ورسم شرائح الأعمار، ويتحدث تلقائياً من شيت الإدخال."),
@@ -140,7 +140,7 @@ def build(output: Path) -> Path:
     # ---------- إدخال ----------
     inp = wb.create_sheet("إدخال")
     setup_sheet(inp)
-    style_title(inp, "A1:Q1", "إدخال فواتير الموردين — SAMPLE (الأصفر إدخال، الأزرق معادلات)")
+    style_title(inp, "A1:U1", "إدخال فواتير الموردين — SAMPLE (الأصفر إدخال، الأزرق معادلات)")
     inp["A2"] = "حتى تاريخ (As-of):"
     inp["A2"].font = BOLD_FONT
     inp["B2"] = today
@@ -156,15 +156,15 @@ def build(output: Path) -> Path:
     blue = PatternFill("solid", fgColor=BLUE)
     for row in range(FIRST_ROW, LAST_ROW + 1):
         sample = SAMPLE[row - FIRST_ROW] if row - FIRST_ROW < len(SAMPLE) else None
-        values = [None] * 17
+        values = [None] * 21
         if sample:
             sup, no, io, do, amt, paid, rate, notes, hold, planned = sample
             values = [sup, no, today + timedelta(days=io), today + timedelta(days=do),
                       amt, paid, rate, None, None, None, None, None, None, notes, hold,
-                      (today + timedelta(days=planned)) if planned is not None else None, None]
+                      (today + timedelta(days=planned)) if planned is not None else None, None, (0.02 if no=="SMP-1006" else 0), (today+timedelta(days=5) if no=="SMP-1006" else None), 0, None]
         formulas = {
             8: f'=IF(A{row}="","",ROUND(E{row}*G{row},2))',
-            9: f'=IF(A{row}="","",E{row}-H{row}-F{row})',
+            9: f'=IF(A{row}="","",E{row}-H{row}-F{row}-T{row})',
             10: f'=IF(A{row}="","",IF(I{row}<=0,0,$B$2-D{row}))',
             11: (f'=IF(A{row}="","",IF(I{row}<=0,"مسددة",IF(J{row}<=0,"غير مستحقة",'
                  f'IF(J{row}<=30,"1-30",IF(J{row}<=60,"31-60",IF(J{row}<=90,"61-90","90+"))))))'),
@@ -174,8 +174,9 @@ def build(output: Path) -> Path:
                  f'IF(F{row}>0,"مسددة جزئياً",IF(J{row}>=-7,"مستحقة قريباً","مفتوحة")))))'),
             17: (f'=IF(A{row}="","",IF(AND(I{row}>0,OR(O{row}="",O{row}="بدون حجز"),'
                  f'P{row}<>"",P{row}>=$B$2,P{row}<=$B$2+7),I{row},0))'),
+            21: (f'=IF(A{row}="","",IF(AND(I{row}>0,R{row}>0,S{row}<>"",S{row}>=$B$2,OR(O{row}="",O{row}="بدون حجز")),ROUND(I{row}*R{row},2),0))'),
         }
-        for col in range(1, 18):
+        for col in range(1, 22):
             c = inp.cell(row=row, column=col)
             c.font = BODY_FONT
             c.border = BORDER
@@ -186,17 +187,17 @@ def build(output: Path) -> Path:
             else:
                 c.value = values[col - 1]
                 c.fill = yellow
-            if col in (3, 4, 16):
+            if col in (3, 4, 16, 19):
                 c.number_format = DATE_FMT
-            elif col in (5, 6, 8, 9, 17):
+            elif col in (5, 6, 8, 9, 17, 20, 21):
                 c.number_format = MONEY
-            elif col == 7:
+            elif col in (7, 18):
                 c.number_format = PCT_FMT
             elif col == 10:
                 c.number_format = '0'
 
     inp.cell(row=TOTAL_ROW, column=1, value="الإجمالي").font = BOLD_FONT
-    for col in (5, 6, 8, 9, 17):
+    for col in (5, 6, 8, 9, 17, 20, 21):
         letter = get_column_letter(col)
         c = inp.cell(row=TOTAL_ROW, column=col,
                      value=f"=SUM({letter}{FIRST_ROW}:{letter}{LAST_ROW})")
@@ -204,14 +205,14 @@ def build(output: Path) -> Path:
         c.font = BOLD_FONT
         c.fill = PatternFill("solid", fgColor="E9EFE6")
         c.border = BORDER
-    for col in range(1, 18):
+    for col in range(1, 22):
         c = inp.cell(row=TOTAL_ROW, column=col)
         c.border = BORDER
         if c.fill == PatternFill():
             c.fill = PatternFill("solid", fgColor="E9EFE6")
 
     inp.freeze_panes = "A4"
-    inp.auto_filter.ref = f"A3:Q{LAST_ROW}"
+    inp.auto_filter.ref = f"A3:U{LAST_ROW}"
     inp.print_title_rows = "1:3"
     inp.sheet_properties.pageSetUpPr.fitToPage = True
     dv_amount = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0",
@@ -223,7 +224,7 @@ def build(output: Path) -> Path:
                              allow_blank=True, showErrorMessage=True,
                              errorTitle="نسبة غير صالحة", error="أدخل نسبة الاستقطاع بين 0% و100%.")
     inp.add_data_validation(dv_rate)
-    dv_rate.add(f"G{FIRST_ROW}:G{LAST_ROW}")
+    dv_rate.add(f"G{FIRST_ROW}:G{LAST_ROW}"); dv_rate.add(f"R{FIRST_ROW}:R{LAST_ROW}")
     dv_hold = DataValidation(type="list", allow_blank=True, showErrorMessage=True,
                              formula1='"بدون حجز,فرق سعر,فرق كمية / استلام,مستندات ناقصة,جودة / مرتجع,بانتظار اعتماد,سبب آخر"',
                              errorTitle="سبب غير صالح", error="اختر سبب حجز من القائمة.")
@@ -260,6 +261,9 @@ def build(output: Path) -> Path:
          f"=SUMIFS({rng('I')},{rng('I')},\">0\",{rng('O')},\"<>\",{rng('O')},\"<>بدون حجز\")",
          f"=COUNTIFS({rng('I')},\">0\",{rng('O')},\"<>\",{rng('O')},\"<>بدون حجز\")"),
         ("خطة سداد 7 أيام (مخططة وغير محجوزة)", f"=SUM({rng('Q')})", f"=COUNTIF({rng('Q')},\">0\")"),
+        ("خصم تعجيل متاح", f"=SUM({rng('U')})", f"=COUNTIF({rng('U')},\">0\")"),
+        ("دفعات مقدمة غير مخصصة", "='دفعات واعتماد'!B3", "='دفعات واعتماد'!B4"),
+        ("مقترحات بانتظار الاعتماد", "='دفعات واعتماد'!B5", "='دفعات واعتماد'!B6"),
     ]
     r = 3
     for label, amount_f, count_f in kpis:
@@ -380,6 +384,42 @@ def build(output: Path) -> Path:
     dash.sheet_properties.pageSetUpPr.fitToPage = True
     dash.print_title_rows = "1:2"
 
+
+    # ---------- دفعات واعتماد ----------
+    pay = wb.create_sheet("دفعات واعتماد")
+    setup_sheet(pay)
+    style_title(pay, "A1:I1", "الدفعات المقدمة وتخصيصها واعتماد الدفع — SAMPLE")
+    pay["A2"]="ملخص"; pay["A2"].font=BOLD_FONT
+    summary=[("دفعات مقدمة غير مخصصة","=SUM(F8:F17)"),("عدد دفعات بها رصيد","=COUNTIF(F8:F17,\">0\")"),("مقترحات بانتظار الاعتماد نقدا","=SUMIFS(C21:C30,H21:H30,\"بانتظار الاعتماد\")"),("عدد مقترحات بانتظار الاعتماد","=COUNTIF(H21:H30,\"بانتظار الاعتماد\")")]
+    for i,(lab,f) in enumerate(summary):
+        r=3+i; pay.cell(row=r,column=1,value=lab).font=BODY_FONT
+        c=pay.cell(row=r,column=2,value=f); c.fill=blue; c.border=BORDER; c.number_format=MONEY if i%2==0 else '0'
+    header_row(pay,7,["المورد","تاريخ الدفعة","مبلغ الدفعة المقدمة","المخصص","المرجع / الطريقة","غير المخصص","الحالة","ملاحظة",""],[32,16,20,16,24,18,18,28,10])
+    adv_rows=[(SAMPLE[0][0],today-timedelta(days=5),10000,0,"SAMPLE-ADV-1 تحويل"),(SAMPLE[1][0],today-timedelta(days=2),5000,2000,"SAMPLE-ADV-2 تحويل")]
+    for row in range(8,18):
+        vals=adv_rows[row-8] if row-8<len(adv_rows) else (None,None,None,None,None)
+        for col in range(1,9):
+            c=pay.cell(row=row,column=col); c.font=BODY_FONT; c.border=BORDER
+            if col<=5:c.value=vals[col-1];c.fill=yellow
+            elif col==6:c.value=f'=IF(A{row}="","",C{row}-D{row})';c.fill=blue;c.number_format=MONEY
+            elif col==7:c.value=f'=IF(A{row}="","",IF(F{row}<=0,"مخصصة بالكامل",IF(D{row}>0,"مخصصة جزئيا","غير مخصصة")))';c.fill=blue
+            else:c.value="خصم من صافي فواتير نفس المورد عند التخصيص" if row==8 else None;c.fill=yellow
+        pay.cell(row=row,column=2).number_format=DATE_FMT
+        pay.cell(row=row,column=3).number_format=MONEY; pay.cell(row=row,column=4).number_format=MONEY
+    header_row(pay,20,["المورد","تاريخ الدفع","النقد","خصم تعجيل","الاجمالي الموزع","المعد","المعتمد","الحالة","سبب الرفض / المرجع"],[32,16,16,16,18,18,18,20,30])
+    prop_rows=[(SAMPLE[1][0],today+timedelta(days=6),18000,0,"معد SAMPLE","","بانتظار الاعتماد","SAMPLE-PAY-1"),(SAMPLE[5][0],today+timedelta(days=5),18375,375,"معد SAMPLE","معتمد SAMPLE","معتمد","SAMPLE-PAY-2")]
+    for row in range(21,31):
+        vals=prop_rows[row-21] if row-21<len(prop_rows) else (None,)*8
+        raw=[vals[0],vals[1],vals[2],vals[3],None,vals[4],vals[5],vals[6],vals[7]]
+        for col in range(1,10):
+            c=pay.cell(row=row,column=col);c.font=BODY_FONT;c.border=BORDER
+            if col==5:c.value=f'=IF(A{row}="","",C{row}+D{row})';c.fill=blue;c.number_format=MONEY
+            else:c.value=raw[col-1];c.fill=yellow
+        pay.cell(row=row,column=2).number_format=DATE_FMT;pay.cell(row=row,column=3).number_format=MONEY;pay.cell(row=row,column=4).number_format=MONEY
+    dv_status=DataValidation(type="list",allow_blank=True,showErrorMessage=True,formula1='"بانتظار الاعتماد,معتمد,مرفوض,منفذ"',errorTitle="حالة غير صالحة",error="اختر حالة من القائمة.")
+    pay.add_data_validation(dv_status);dv_status.add("H21:H30")
+    pay.freeze_panes="A8";pay.print_title_rows="1:7"
+
     # ---------- فحوصات ----------
     chk = wb.create_sheet("فحوصات")
     setup_sheet(chk, landscape=False)
@@ -398,11 +438,14 @@ def build(output: Path) -> Path:
         ("المبلغ المتأخر − مجموع شرائح التأخير (1–30 حتى 90+)",
          f"='تقرير'!B4-SUM('تقرير'!B{bucket_first + 1}:B{bucket_last})"),
         ("إجمالي الصافي (إدخال) − (المبلغ − الاستقطاع − المسدد)",
-         f"='إدخال'!I{TOTAL_ROW}-('إدخال'!E{TOTAL_ROW}-'إدخال'!H{TOTAL_ROW}-'إدخال'!F{TOTAL_ROW})"),
+         f"='إدخال'!I{TOTAL_ROW}-('إدخال'!E{TOTAL_ROW}-'إدخال'!H{TOTAL_ROW}-'إدخال'!F{TOTAL_ROW}-'إدخال'!T{TOTAL_ROW})"),
         ("خطة سداد 7 أيام (تقرير) − مجموع عمود الخطة (إدخال)",
          f"='تقرير'!B8-SUM('إدخال'!Q{FIRST_ROW}:Q{LAST_ROW})"),
         ("المحجوز + غير المحجوز المفتوح − إجمالي الصافي المفتوح",
          f"='تقرير'!B7+SUMIFS('إدخال'!I{FIRST_ROW}:I{LAST_ROW},'إدخال'!I{FIRST_ROW}:I{LAST_ROW},\">0\",'إدخال'!O{FIRST_ROW}:O{LAST_ROW},\"=بدون حجز\")+SUMIFS('إدخال'!I{FIRST_ROW}:I{LAST_ROW},'إدخال'!I{FIRST_ROW}:I{LAST_ROW},\">0\",'إدخال'!O{FIRST_ROW}:O{LAST_ROW},\"=\")-'تقرير'!B3"),
+        ("غير مخصص الدفعات − (الدفعات − المخصص)", "='دفعات واعتماد'!B3-(SUM('دفعات واعتماد'!C8:C17)-SUM('دفعات واعتماد'!D8:D17))"),
+        ("خصم متاح تقرير − مجموع عمود الخصم المتاح", f"='تقرير'!B9-SUM('إدخال'!U{FIRST_ROW}:U{LAST_ROW})"),
+        ("مقترحات منتظرة تقرير − شيت دفعات واعتماد", "='تقرير'!B11-'دفعات واعتماد'!B5"),
     ]
     r = 3
     for label, formula in checks:
@@ -424,7 +467,35 @@ def build(output: Path) -> Path:
     chk.freeze_panes = "A3"
     chk.print_title_rows = "1:2"
 
-    wb.active = wb["لوحة المؤشرات"]
+
+    guide = wb.create_sheet("شرح")
+    setup_sheet(guide, landscape=False)
+    guide.column_dimensions["A"].width=28; guide.column_dimensions["B"].width=95
+    style_title(guide,"A1:B1","شرح الاستخدام — الاصدار 4")
+    guide_lines=[("البداية","ابدأ من Home ثم ادخل الفواتير في إدخال. الاصفر ادخال والازرق معادلات."),
+    ("الدفعات المقدمة","سجلها في دفعات واعتماد. غير المخصص يساوي الدفعة ناقص المخصص، وعند التخصيص في التطبيق يزيد المسدد في فاتورة نفس المورد."),
+    ("اعتماد الدفع","المعد يبني المقترح والمعتمد شخص مختلف. لا تنفيذ قبل الاعتماد، والرفض بسبب."),
+    ("خصم التعجيل","نسبة وتاريخ انتهاء في إدخال. الخصم المتاح يحسب على الصافي قبل الانتهاء لغير المحجوز، والماخوذ يخفض الصافي."),
+    ("الفحوصات","كل فروق فحوصات يجب ان تكون صفرا.")]
+    for i,(k,t) in enumerate(guide_lines):
+        r=3+i;a=guide.cell(row=r,column=1,value=k);a.font=BOLD_FONT;a.border=BORDER
+        b=guide.cell(row=r,column=2,value=t);b.font=BODY_FONT;b.alignment=Alignment(wrap_text=True,vertical="center");b.border=BORDER;guide.row_dimensions[r].height=36
+    # Home links (first sheet)
+    home=wb["Home"]
+    # clear guide-like rows below title by overwriting links area
+    for r in range(3,20):
+        for c in range(1,3): home.cell(row=r,column=c).value=None
+    home["A2"]="اختر الشيت";home["A2"].font=BOLD_FONT
+    for i,name in enumerate(["لوحة المؤشرات","إدخال","دفعات واعتماد","تقرير","فحوصات","شرح"]):
+        r=3+i;c=home.cell(row=r,column=1,value=name);c.hyperlink=f"#'{name}'!A1";c.font=Font(name="Calibri",size=14,bold=True,color=TEAL2,underline="single")
+        home.cell(row=r,column=2,value="بيانات SAMPLE للتجربة" if name!="شرح" else "دليل الاستخدام").font=BODY_FONT
+    for name in ["لوحة المؤشرات","إدخال","دفعات واعتماد","تقرير","فحوصات","شرح"]:
+        sh=wb[name]; c=sh["A1"]
+        # back link in a free top-right area via hyperlink on title-adjacent? use Z1 to avoid overwriting
+        back=sh["Z1"];back.value="العودة الى Home";back.hyperlink="#'Home'!A1";back.font=Font(name="Calibri",size=11,bold=True,color=TEAL2,underline="single")
+    wb._sheets=[wb["Home"],wb["لوحة المؤشرات"],wb["إدخال"],wb["دفعات واعتماد"],wb["تقرير"],wb["فحوصات"],wb["شرح"]]
+    wb.active=wb["Home"]
+
     output.parent.mkdir(parents=True, exist_ok=True)
     wb.save(output)
     return output
