@@ -129,6 +129,15 @@ th,td{overflow-wrap:break-word}
 @media (orientation:landscape) and (max-height:500px){nav.tabs,.tabs{position:static}header.hero{padding-block:18px}}
 @media print{@page{size:A4 landscape;margin:10mm}html,body{overflow:visible!important}.wrap,.hero-in{max-width:none!important;padding-inline:0!important}.table-wrap{overflow:visible!important}table{min-width:0!important;width:100%!important;font-size:9.5pt}th,td{padding:4px!important}nav.tabs,.tabs,.toolbar,.filters,.actions,.form-actions,.no-print{display:none!important}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}.card,.panel,.kpi,.box{break-inside:avoid;box-shadow:none!important}}
 
+
+/* visual polish 2026-12-27 */
+.eyebrow{font-size:.85rem;letter-spacing:.08em}
+.kpi .hint,.pill{font-size:.9rem}
+.kpi .value,td,th{font-variant-numeric:tabular-nums}
+.kpi .value{overflow-wrap:anywhere;line-height:1.25}
+button,a,input,select,textarea{transition:border-color .15s,background-color .15s,box-shadow .15s}
+@media(pointer:coarse){button,.btn{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>

@@ -126,3 +126,5 @@ python3 tests/run_tests.py
 - الحفظ محلي في متصفح واحد؛ لا توجد مزامنة أو حسابات مستخدمين.
 - العملة غير مخصصة لبلد بعينه؛ الأرقام تُعرض كما تُدخل.
 - قاعدة الأولوية وحدّ الـ50,000 افتراضيان للعرض، وعدّلهما بما يناسب سياسة شركتك.
+
+> Visual polish 2026-12-27: larger eyebrow/hints/pills, tabular numbers, KPI overflow wrap, 44px touch targets, reduced-motion support.
