@@ -48,7 +48,7 @@ def main() -> int:
                    "snapshotBtn", "paymentRun", "statementReconciliation", "agingSnapshot",
                    "exportExcelBtn", "backupBtn", "restoreJsonBtn", "guideBtn", "guidePanel",
                    "importPreview", "printReport", "rowsToInvoices", "validateBackup",
-                   "buildExcelXml", "الاصدار 5", "kpiMatch", "kpiDup", "themeBtn", "threeWayMatch", "duplicateRisks", "adjustedStatement", "stmtItemAddBtn", "fPoRef", "fReceiptRef", "dupList", "المطابقة الثلاثية", "kpiAdv", "kpiDisc", "kpiProp", "allocAutoBtn", "propAddBtn", "applyAdvanceAllocation", "executeProposal", "يبدأ فارغًا", "اكتب: مسح",
+                   "buildExcelXml", "الإصدار 5", "kpiMatch", "kpiDup", "themeBtn", "threeWayMatch", "duplicateRisks", "adjustedStatement", "stmtItemAddBtn", "fPoRef", "fReceiptRef", "dupList", "المطابقة الثلاثية", "kpiAdv", "kpiDisc", "kpiProp", "allocAutoBtn", "propAddBtn", "applyAdvanceAllocation", "executeProposal", "يبدأ فارغا", "اكتب: مسح",
                    "localStorage", "@media print", "overflow-x:auto", "SAMPLE"):
         check(f"html contains: {marker}", marker in html)
 
@@ -121,9 +121,9 @@ assert.strictEqual(m.paymentPriority(inv("2027-01-02"), asOf), "medium");       
 assert.strictEqual(m.paymentPriority(inv("2027-01-20"), asOf), "normal");
 assert.strictEqual(m.paymentPriority(inv("2026-01-01", 10000, 10000), asOf), "none");
 // status
-assert.strictEqual(m.invoiceStatus(inv("2026-01-01", 10000, 10000), asOf), "مسددة كلياً");
+assert.strictEqual(m.invoiceStatus(inv("2026-01-01", 10000, 10000), asOf), "مسددة كليا");
 assert.strictEqual(m.invoiceStatus(inv("2026-12-20"), asOf), "متأخرة");
-assert.strictEqual(m.invoiceStatus(inv("2027-01-20", 10000, 4000), asOf), "مسددة جزئياً");
+assert.strictEqual(m.invoiceStatus(inv("2027-01-20", 10000, 4000), asOf), "مسددة جزئيا");
 // SAMPLE seed + KPIs + chart totals reconcile
 const seed = m.sampleInvoices(new Date(2026, 11, 26));
 assert.strictEqual(seed.length, 9);
@@ -183,8 +183,39 @@ assert.strictEqual(m.validateBackup({app:"supplier-payables-aging-tracker",invoi
 // v3 formatted Excel export (SpreadsheetML, 4 sheets, totals present)
 const xml=m.buildExcelXml(seed,asOf);
 assert.ok(xml.includes('ss:Name="ملخص"')&&xml.includes('ss:Name="الفواتير"'));
-assert.ok(xml.includes('ss:Name="الموردون"')&&xml.includes('ss:Name="شرائح الأعمار"'));
+assert.ok(xml.includes('ss:Name="الموردون"')&&xml.includes('ss:Name="فئات التأخير"'));
 assert.ok(xml.includes("296969")&&xml.includes("SMP-1001"));
+// dates: display DD/MM/YYYY, Excel real DateTime dd/mm/yyyy, numbers stay numbers
+assert.strictEqual(m.fmtDate("2026-12-31"),"31/12/2026");
+assert.strictEqual(m.parseDateLoose("31/12/2026"),"2026-12-31");
+assert.strictEqual(m.parseDateLoose("2026-12-31"),"2026-12-31");
+assert.strictEqual(m.parseDateLoose("31.12.2026"),"2026-12-31");
+assert.strictEqual(m.parseDateLoose("31/02/2026"),"");
+assert.ok(xml.includes('ss:Type="DateTime">2026-')&&xml.includes('ss:Format="dd/mm/yyyy"'));
+assert.ok(!xml.includes('ss:Type="String">2026-12-26'));
+assert.ok(csv.includes("/12/2026")&&!csv.includes("2026-12-"));
+// REAL round-trip: exported الفواتير sheet rows -> re-import, totals equal
+function sheetRows(xmlText,name){
+  const part=xmlText.split('<Worksheet ss:Name="'+name+'">')[1].split("</Worksheet>")[0];
+  return [...part.matchAll(/<Row[^>]*>(.*?)<\/Row>/g)].map(r=>
+    [...r[1].matchAll(/<Data[^>]*>([^<]*)<\/Data>/g)].map(c=>c[1]
+      .replace(/&quot;/g,'"').replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")));
+}
+const rt=m.rowsToInvoices(sheetRows(xml,"الفواتير"));
+assert.strictEqual(rt.errors.length,0,rt.errors.join(";"));
+assert.strictEqual(rt.invoices.length,seed.length);
+const rtNet=Math.round(rt.invoices.reduce((s,i)=>s+m.netDue(i),0)*100)/100;
+const seedNet=Math.round(seed.reduce((s,i)=>s+m.netDue(i),0)*100)/100;
+assert.strictEqual(rtNet,seedNet);
+assert.strictEqual(rt.invoices[0].dueDate,seed[0].dueDate);
+assert.strictEqual(rt.invoices[0].amount,seed[0].amount);
+// Arabic + English headers, Excel serial date cell
+const en=m.rowsToInvoices([["supplier","invoice_no","invoice_date","due_date","amount"],["S (SAMPLE)","E-1",46023,"31/12/2026",1000]]);
+assert.strictEqual(en.invoices.length,1); assert.strictEqual(en.invoices[0].invoiceDate,"2026-01-01");
+const bad=m.csvToInvoicesV3("المورد,رقم الفاتورة,تاريخ الفاتورة,تاريخ الاستحقاق,المبلغ\nمورد,A-9,01/12/2026,31/02/2026,1000\n");
+assert.strictEqual(bad.invoices.length,0); assert.ok(bad.errors[0].includes("يوم/شهر/سنة"));
+console.log("ROUNDTRIP supplier invoices="+rt.invoices.length+" netBefore="+seedNet+" netAfter="+rtNet);
+
 // v4 advances allocation approval discount
 const adv=m.sampleAdvances(new Date(2026,11,26))[0];
 assert.strictEqual(m.advanceUnallocated(adv),10000);
@@ -213,19 +244,19 @@ const backup4=m.makeBackup(seed,[snap],[adv],[prop3],[]);
 const restored4=m.validateBackup(JSON.parse(JSON.stringify(backup4)));
 assert.strictEqual(restored4.ok,true); assert.strictEqual(restored4.advances.length,1); assert.strictEqual(restored4.proposals.length,1);
 const xml4=m.buildExcelXml(seed,asOf,[adv],[prop3]);
-assert.ok(xml4.includes('ss:Name="دفعات واعتماد"'));
+assert.ok(xml4.includes('ss:Name="الدفعات المقدمة ومقترحات الدفع"'));
 
 // v5 three-way match
 assert.strictEqual(m.threeWayMatch({amount:1000,paid:0,withholdingRate:0}).status,"غير مفحوصة");
 assert.strictEqual(m.threeWayMatch(seed[0]).status,"مطابقة");
-assert.strictEqual(m.threeWayMatch(seed[6]).status,"محتاجة مراجعة");
+assert.strictEqual(m.threeWayMatch(seed[6]).status,"تحتاج مراجعة");
 assert.strictEqual(m.threeWayMatch(seed[6]).qtyVariance,10);
 const priceInv={supplier:"S",invoiceNo:"P1",invoiceDate:"2026-12-01",dueDate:"2026-12-31",amount:10200,paid:0,withholdingRate:0,poRef:"PO1",receiptRef:"GR1",orderedQty:100,receivedQty:100,invoicedQty:100,poUnitPrice:100,invoiceUnitPrice:102};
-assert.strictEqual(m.threeWayMatch(priceInv).status,"محتاجة مراجعة"); // 2% > 1% tolerance
+assert.strictEqual(m.threeWayMatch(priceInv).status,"تحتاج مراجعة"); // 2% > 1% tolerance
 assert.strictEqual(m.threeWayMatch(priceInv,3).status,"مطابقة");
 assert.strictEqual(m.threeWayMatch(priceInv).priceVarianceAmount,200);
 assert.strictEqual(m.threeWayMatch({...priceInv,invoiceUnitPrice:100.5}).status,"مطابقة"); // 0.5% within
-assert.strictEqual(m.threeWayMatch({...priceInv,invoiceUnitPrice:100,receiptRef:""}).status,"محتاجة مراجعة");
+assert.strictEqual(m.threeWayMatch({...priceInv,invoiceUnitPrice:100,receiptRef:""}).status,"تحتاج مراجعة");
 assert.ok(m.validateInvoice({...priceInv,receivedQty:-1},[],null).length>0);
 // match review blocks payment run + allocation + proposal execution path
 const blockedSeed=JSON.parse(JSON.stringify(seed));
@@ -306,11 +337,12 @@ console.log("JS logic assertions passed");
             if out.is_file():
                 wb = load_workbook(out)
                 check("workbook sheets", wb.sheetnames ==
-                      ["Home", "لوحة المؤشرات", "إدخال", "دفعات واعتماد", "مخاطر التكرار", "تسوية الكشف", "تقرير", "فحوصات", "شرح"],
+                      ["Home", "لوحة المؤشرات", "إدخال", "الدفعات ومقترحات الدفع", "مخاطر التكرار", "تسوية الكشف", "تقرير", "فحوصات", "شرح"],
                       str(wb.sheetnames))
                 inp, rep, chk, dash = (wb["إدخال"], wb["تقرير"],
                                        wb["فحوصات"], wb["لوحة المؤشرات"])
                 check("input sheet RTL", inp.sheet_view.rightToLeft is True)
+                check("workbook dates dd/mm/yyyy real dates", inp["B2"].number_format == "dd/mm/yyyy" and inp["C4"].number_format == "dd/mm/yyyy" and hasattr(inp["C4"].value, "year"))
                 check("input freeze + filter",
                       inp.freeze_panes == "A4" and bool(inp.auto_filter.ref))
                 check("input print setup", inp.page_setup.orientation == "landscape"
@@ -338,9 +370,9 @@ console.log("JS logic assertions passed");
                       str(dash["A5"].value).startswith("=")
                       and len(dash._charts) >= 2)
                 check("v5 match columns + status formula",
-                      inp["V3"].value == "رقم امر الشراء"
+                      inp["V3"].value == "رقم أمر الشراء"
                       and inp["AC3"].value == "المطابقة الثلاثية"
-                      and "محتاجة مراجعة" in str(inp["AC4"].value)
+                      and "تحتاج مراجعة" in str(inp["AC4"].value)
                       and inp["V4"].value == "PO-SAMPLE-1"
                       and "AC4" in str(inp["Q4"].value))
                 check("v5 dup + statement sheets",

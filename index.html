@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>متتبّع أعمار مستحقات الموردين | Supplier Payables Aging Tracker</title>
-<meta name="description" content="أداة عربية للاستخدام الحقيقي لتتبّع فواتير الموردين وأعمار الاستحقاق وأولوية السداد — تبدأ فارغة، وبيانات SAMPLE اختيارية ومُعلَّمة.">
+<title>متابعة أعمار مستحقات الموردين | Supplier Payables Aging Tracker</title>
+<meta name="description" content="أداة عربية للاستخدام الحقيقي لمتابعة فواتير الموردين وأعمار الاستحقاق وأولوية السداد — تبدأ فارغة، وبيانات SAMPLE اختيارية ومُعلَمة.">
 <style>
 :root{
   --teal:#062e2b; --teal2:#0c5a52; --teal-soft:#e9efe6; --ink:#1c2420; --muted:#64706a;
@@ -158,9 +158,9 @@ html[data-theme="dark"] .bar-track{background:#24423b}
 <body>
 <div class="wrap">
   <header class="hero">
-    <span class="badge">استخدام حقيقي — يبدأ فارغًا · SAMPLE اختياري</span><div class="eyebrow">PAYABLES LEDGER · AGING · PRIORITY</div>
-    <h1>متتبّع أعمار مستحقات الموردين</h1>
-    <p>Supplier Payables Aging Tracker — تتبّع فواتير الموردين، الاستقطاع، الصافي المستحق، أيام التأخير، شرائح الأعمار، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ولقطات الأعمار، والدفعات المقدمة وتخصيصها، واعتماد الدفع بفصل المعد عن المعتمد، وخصم تعجيل السداد، والمطابقة الثلاثية مع امر الشراء واذن الاستلام، وكشف مخاطر تكرار الفواتير، وبنود تسوية كشف المورد. <strong>الاصدار 5 — 2026-12-29</strong>. يبدأ التطبيق فارغًا لبياناتك الفعلية؛ بيانات SAMPLE اختيارية ومُعلَّمة بوضوح. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزّل نسخة JSON احتياطية بانتظام.</p>
+    <span class="badge">استخدام حقيقي — يبدأ فارغا · SAMPLE اختياري</span><div class="eyebrow">PAYABLES LEDGER · AGING · PRIORITY</div>
+    <h1>متابعة أعمار مستحقات الموردين</h1>
+    <p>Supplier Payables Aging Tracker — تتبع فواتير الموردين، الاستقطاع، الصافي المستحق، أيام التأخير، فئات التأخير، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ونسخ أعمار المستحقات، والدفعات المقدمة وتخصيصها، واعتماد الدفع بفصل المعد عن المعتمد، وخصم تعجيل السداد، والمطابقة الثلاثية مع أمر الشراء وإذن الاستلام، وكشف مخاطر تكرار الفواتير، وبنود تسوية كشف المورد. <strong>الإصدار 5 — 29/12/2026</strong>. يبدأ التطبيق فارغا لبياناتك الفعلية؛ بيانات SAMPLE اختيارية ومُعلَمة بوضوح. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزل نسخة JSON احتياطية بانتظام.</p>
   </header>
 
   <p class="no-print" style="text-align:left"><button type="button" class="secondary" id="themeBtn" aria-pressed="false">الوضع الليلي</button></p>
@@ -174,24 +174,24 @@ html[data-theme="dark"] .bar-track{background:#24423b}
     <div class="kpi"><div class="label">دفعات مقدمة غير مخصصة</div><div class="value" id="kpiAdv">—</div><div class="hint" id="kpiAdvHint">رصيد لنا عند الموردين</div></div>
     <div class="kpi warn"><div class="label">خصم تعجيل متاح</div><div class="value" id="kpiDisc">—</div><div class="hint" id="kpiDiscHint">ينتهي خلال 7 أيام</div></div>
     <div class="kpi warn"><div class="label">دفعات بانتظار الاعتماد</div><div class="value" id="kpiProp">—</div><div class="hint" id="kpiPropHint">مقترحات لم تعتمد بعد</div></div>
-    <div class="kpi warn"><div class="label">مطابقة ثلاثية محتاجة مراجعة</div><div class="value" id="kpiMatch">—</div><div class="hint" id="kpiMatchHint">تخرج من خطة السداد والتخصيص</div></div>
-    <div class="kpi danger"><div class="label">مخاطر تكرار فواتير</div><div class="value" id="kpiDup">—</div><div class="hint" id="kpiDupHint">ازواج محتملة تحتاج فحص</div></div>
+    <div class="kpi warn"><div class="label">فواتير تحتاج مراجعة المطابقة الثلاثية</div><div class="value" id="kpiMatch">—</div><div class="hint" id="kpiMatchHint">تخرج من خطة السداد والتخصيص</div></div>
+    <div class="kpi danger"><div class="label">مخاطر تكرار فواتير</div><div class="value" id="kpiDup">—</div><div class="hint" id="kpiDupHint">أزواج محتملة تحتاج فحص</div></div>
   </section>
 
 
   <section class="charts" aria-label="رسوم تحليلية">
-    <div class="chart-card"><h2>شرائح أعمار الاستحقاق</h2><p class="muted">الصافي المستحق حسب شريحة التأخير</p><div id="bucketChart" role="img" aria-label="رسم شرائح أعمار الاستحقاق"></div></div>
+    <div class="chart-card"><h2>فئات تأخير الاستحقاق</h2><p class="muted">الصافي المستحق حسب شريحة التأخير</p><div id="bucketChart" role="img" aria-label="رسم فئات تأخير الاستحقاق"></div></div>
     <div class="chart-card"><h2>أولوية السداد</h2><p class="muted">توزيع الصافي المفتوح حسب الأولوية</p><div class="donut-wrap"><div id="priorityDonut" role="img" aria-label="رسم أولوية السداد"></div><ul class="legend" id="priorityLegend"></ul></div></div>
-    <div class="chart-card"><h2>أعلى الموردين تعرّضاً</h2><p class="muted">أكبر صافي مستحق مفتوح لكل مورد</p><div id="supplierChart" role="img" aria-label="رسم أعلى الموردين"></div></div>
+    <div class="chart-card"><h2>أكبر الموردين من حيث المستحق</h2><p class="muted">أكبر صافي مستحق مفتوح لكل مورد</p><div id="supplierChart" role="img" aria-label="رسم أكبر الموردين"></div></div>
   </section>
   <section class="panel no-print" aria-labelledby="controlsTitle">
     <h2 id="controlsTitle">التحكم والبحث</h2>
     <div class="toolbar">
       <div class="field"><label for="asOf">حتى تاريخ (As-of)</label><input type="date" id="asOf"></div>
       <div class="field" style="flex:1 1 220px"><label for="search">بحث (مورد / رقم فاتورة / ملاحظة)</label><input type="search" id="search" placeholder="اكتب للبحث…"></div>
-      <div class="field"><label for="bucketFilter">شريحة العمر</label>
+      <div class="field"><label for="bucketFilter">فئة التأخير</label>
         <select id="bucketFilter">
-          <option value="all">كل الشرائح</option>
+          <option value="all">كل الفئات</option>
           <option value="not-due">غير مستحقة بعد</option>
           <option value="1-30">متأخرة 1–30 يوم</option>
           <option value="31-60">متأخرة 31–60 يوم</option>
@@ -205,7 +205,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
         <select id="priorityFilter"><option value="all">كل الأولويات</option><option value="urgent">عاجلة</option><option value="medium">متوسطة</option><option value="normal">عادية</option><option value="none">مسددة</option></select>
       </div>
       <div class="field"><label for="statusFilter">الحالة</label>
-        <select id="statusFilter"><option value="all">كل الحالات</option><option>متأخرة</option><option>مستحقة قريباً</option><option>مسددة جزئياً</option><option>مفتوحة</option><option>مسددة كلياً</option></select>
+        <select id="statusFilter"><option value="all">كل الحالات</option><option>متأخرة</option><option>مستحقة قريباً</option><option>مسددة جزئيا</option><option>مفتوحة</option><option>مسددة كليا</option></select>
       </div>
       <div class="field"><label for="holdFilter">الحجز / النزاع</label>
         <select id="holdFilter"><option value="all">الكل</option><option value="held">محجوزة فقط</option><option value="free">غير محجوزة</option></select>
@@ -225,8 +225,8 @@ html[data-theme="dark"] .bar-track{background:#24423b}
     <p class="muted" id="statusMsg" role="status" aria-live="polite"></p>
     <div class="rule">
       <strong>قاعدة أولوية السداد:</strong>
-      <span class="pill urgent">عاجلة</span> متأخرة أكثر من 30 يوماً، أو تستحق خلال 3 أيام وصافيها 50,000 أو أكثر.
-      <span class="pill medium">متوسطة</span> متأخرة 1–30 يوماً، أو تستحق خلال 7 أيام.
+      <span class="pill urgent">عاجلة</span> متأخرة أكثر من 30 يوما، أو تستحق خلال 3 أيام وصافيها 50,000 أو أكثر.
+      <span class="pill medium">متوسطة</span> متأخرة 1–30 يوما، أو تستحق خلال 7 أيام.
       <span class="pill normal">عادية</span> ما عدا ذلك. الفاتورة المسددة لا أولوية لها.
       <br>الصافي المستحق = مبلغ الفاتورة − قيمة الاستقطاع − المبلغ المسدد.
     </div>
@@ -235,20 +235,20 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   <section class="panel no-print" id="guidePanel" aria-labelledby="guideTitle" hidden>
     <h2 id="guideTitle">دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
     <ol>
-      <li><strong>ابدأ فارغًا:</strong> التطبيق يفتح بدون بيانات. أضف فواتير مورديك من النموذج، أو استوردها من Excel/CSV. بيانات SAMPLE اختيارية للتجربة فقط ومُعلَّمة، وتحميلها يستبدل الحالية بعد تأكيد.</li>
+      <li><strong>ابدأ فارغا:</strong> التطبيق يفتح بدون بيانات. أضف فواتير مورديك من النموذج، أو استوردها من Excel/CSV. بيانات SAMPLE اختيارية للتجربة فقط ومُعلَمة، وتحميلها يستبدل الحالية بعد تأكيد.</li>
       <li><strong>إدخال الفاتورة:</strong> المورد ورقم الفاتورة والتاريخان والمبلغ إلزامية. الصافي = المبلغ − الاستقطاع − المسدد. لا يتكرر نفس المورد + رقم الفاتورة، ولا يكون المسدد أكبر من المستحق بعد الاستقطاع.</li>
-      <li><strong>الأعمار والأولوية:</strong> غيّر «حتى تاريخ» لترى الأعمار كما في أي يوم. الشرائح والأولوية (عاجلة/متوسطة/عادية) تُحسب تلقائيًا من أيام التأخير والصافي.</li>
-      <li><strong>الحجز/النزاع وخطة السداد:</strong> سجّل سبب الحجز (فرق سعر/كمية/مستندات/جودة/اعتماد) فتخرج الفاتورة من خطة سداد 7 أيام حتى يُحل النزاع. حدّد تاريخ السداد المخطط لتدخل الخطة.</li>
-      <li><strong>مطابقة كشف المورد:</strong> اختر المورد وأدخل رصيد كشفه؛ الفرق يعني غالبًا فاتورة أو سدادًا أو استقطاعًا غير مسجل عند أحد الطرفين.</li>
-      <li><strong>الاستيراد:</strong> Excel (.xlsx/.xls) أو CSV بعناوين عربية أو إنجليزية (المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ، المسدد، نسبة الاستقطاع، ملاحظات، سبب الحجز، تاريخ السداد المخطط). تظهر معاينة وأخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تُتخطى.</li>
-      <li><strong>التصدير والطباعة:</strong> Excel منسق (ملخص/فواتير/موردون/شرائح)، أو CSV، أو طباعة تقرير A4 أفقي.</li>
-      <li><strong>الدفعات المقدمة:</strong> سجل الدفعة بالمورد والتاريخ والمرجع وطريقة الدفع، ثم خصصها يدويا لفاتورة أو تلقائيا على الاقدم استحقاقا غير المحجوز لنفس المورد. الباقي يفضل رصيدا غير مخصص ولا يخصم مرتين.</li>
-      <li><strong>اعتماد الدفع:</strong> المعد يبني مقترح دفعة بمبلغ وخصم وطريقة ومرجع، والمعتمد شخص مختلف يوافق او يرفض بسبب. لا ينفذ السداد الا بعد الاعتماد، وعند التنفيذ يوزع على الاقدم غير المحجوز ويمنع تجاوز الصافي.</li>
-      <li><strong>خصم تعجيل السداد:</strong> ادخل نسبة الخصم وتاريخ انتهائه في الفاتورة. الخصم المتاح يظهر قبل انتهائه، والخصم الماخوذ في مقترح معتمد منفذ يخفض الصافي من غير ان يكون نقدا مدفوعا.</li>
-      <li><strong>المطابقة الثلاثية:</strong> ادخل رقم امر الشراء واذن الاستلام والكميات المطلوبة والمستلمة والمفوترة وسعر وحدة امر الشراء وسعر وحدة الفاتورة. بدون اي بيانات مطابقة تكون الفاتورة «غير مفحوصة» ولا تتعطل. لو البيانات ناقصة او الكمية المفوترة اكبر من المستلمة او فرق السعر اكبر من 1% تصبح «محتاجة مراجعة» وتخرج من خطة السداد ومن تخصيص الدفعات المقدمة ومن تنفيذ مقترحات الدفع حتى تتصحح.</li>
-      <li><strong>مخاطر التكرار:</strong> يفحص التطبيق الازواج المتشابهة بعد توحيد رقم الفاتورة (حذف المسافات والعلامات وبادئة INV والاصفار الاولى): نفس المورد والرقم خطر عال، ونفس المورد والمبلغ والتاريخ القريب يحتاج مراجعة، ونفس الرقم والمبلغ عند موردين مختلفين خطر اقل. لا حذف ولا حظر تلقائي، الفحص والقرار لك.</li>
-      <li><strong>بنود تسوية الكشف:</strong> سجل بنود التسوية بمبلغ موقع يضاف الى رصيد الكشف ومسؤول وتاريخ متابعة وحالة. الرصيد المعدل = رصيد الكشف + مجموع البنود المفتوحة، ويقارن بصافي التطبيق.</li>
-      <li><strong>النسخ الاحتياطي:</strong> البيانات محلية في متصفحك فقط (localStorage) وغير مضمونة — نزّل نسخة JSON بانتظام، واستعدها من «استعادة JSON». المسح الكلي يطلب تأكيدًا مزدوجًا وكتابة «مسح».</li>
+      <li><strong>الأعمار والأولوية:</strong> غير «حتى تاريخ» لترى الأعمار كما في أي يوم. الفئات والأولوية (عاجلة/متوسطة/عادية) تُحسب تلقائيا من أيام التأخير والصافي.</li>
+      <li><strong>الحجز/النزاع وخطة السداد:</strong> سجل سبب الحجز (فرق سعر/كمية/مستندات/جودة/اعتماد) فتخرج الفاتورة من خطة سداد 7 أيام حتى يُحل النزاع. حدد تاريخ السداد المخطط لتدخل الخطة.</li>
+      <li><strong>مطابقة كشف المورد:</strong> اختر المورد وأدخل رصيد كشفه؛ الفرق يعني غالبا فاتورة أو سدادا أو استقطاعا غير مسجل عند أحد الطرفين.</li>
+      <li><strong>الاستيراد:</strong> Excel (.xlsx/.xls) أو CSV بعناوين عربية أو إنجليزية (المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ، المسدد، نسبة الاستقطاع، ملاحظات، سبب الحجز، تاريخ السداد المخطط). اكتب التاريخ يوم/شهر/سنة مثل 31/12/2026، ويقبل التطبيق أيضا 2026-12-31 وتواريخ Excel الحقيقية. التواريخ تظهر في التطبيق والتقارير بصيغة يوم/شهر/سنة. تظهر معاينة وأخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تُتخطى.</li>
+      <li><strong>التصدير والطباعة:</strong> Excel منسق (ملخص/فواتير/موردون/فئات)، أو CSV، أو طباعة تقرير A4 أفقي.</li>
+      <li><strong>الدفعات المقدمة:</strong> سجل الدفعة بالمورد والتاريخ والمرجع وطريقة الدفع، ثم خصصها يدويا لفاتورة أو تلقائيا على الأقدم استحقاقا غير المحجوز لنفس المورد. الباقي يفضل رصيدا غير مخصص ولا يخصم مرتين.</li>
+      <li><strong>اعتماد الدفع:</strong> المعد يجهز مقترح دفعة بمبلغ وخصم وطريقة ومرجع، والمعتمد شخص مختلف يوافق او يرفض بسبب. لا ينفذ السداد الا بعد الاعتماد، وعند التنفيذ يوزع على الأقدم غير المحجوز ويمنع تجاوز الصافي.</li>
+      <li><strong>خصم تعجيل السداد:</strong> ادخل نسبة الخصم وتاريخ انتهائه في الفاتورة. الخصم المتاح يظهر قبل انتهائه، والخصم المأخوذ في مقترح معتمد منفذ يخفض الصافي من غير ان يكون نقدا مدفوعا.</li>
+      <li><strong>المطابقة الثلاثية:</strong> ادخل رقم أمر الشراء وإذن الاستلام والكميات المطلوبة والمستلمة والمفوترة وسعر وحدة أمر الشراء وسعر وحدة الفاتورة. بدون اي بيانات مطابقة تكون الفاتورة «غير مفحوصة» ولا تتعطل. لو البيانات ناقصة او الكمية المفوترة أكبر من المستلمة او فرق السعر أكبر من 1% تصبح «تحتاج مراجعة» وتخرج من خطة السداد ومن تخصيص الدفعات المقدمة ومن تنفيذ مقترحات الدفع حتى تتصحح.</li>
+      <li><strong>مخاطر التكرار:</strong> يفحص التطبيق الفواتير المتشابهة بعد توحيد رقم الفاتورة (حذف المسافات والعلامات وبادئة INV والاصفار الاولى): نفس المورد والرقم خطر عال، ونفس المورد والمبلغ والتاريخ القريب يحتاج مراجعة، ونفس الرقم والمبلغ عند موردين مختلفين خطر اقل. لا حذف ولا حظر تلقائي، الفحص والقرار لك.</li>
+      <li><strong>بنود تسوية الكشف:</strong> سجل بنود التسوية بمبلغ بالزائد أو الناقص يضاف إلى رصيد الكشف ومسؤول وتاريخ متابعة وحالة. رصيد الكشف المعدل = رصيد الكشف + مجموع البنود المفتوحة، ويقارن بالصافي المسجل في التطبيق.</li>
+      <li><strong>النسخ الاحتياطي:</strong> البيانات محلية في متصفحك فقط (localStorage) وغير مضمونة — نزل نسخة JSON بانتظام، واستعدها من «استعادة JSON». المسح الكلي يطلب تأكيدا مزدوجا وكتابة «مسح».</li>
     </ol>
     <p class="muted">مصطلحات: Aging = أعمار الاستحقاق · Withholding = الاستقطاع · Net due = الصافي المستحق · Payment run = خطة/دفعة السداد · Hold/dispute = حجز/نزاع · Statement reconciliation = مطابقة كشف المورد.</p>
   </section>
@@ -270,17 +270,17 @@ html[data-theme="dark"] .bar-track{background:#24423b}
       <div class="field"><label for="fPaid">المبلغ المسدد</label><input type="number" id="fPaid" min="0" step="0.01" value="0"></div>
       <div class="field"><label for="fWithholding">نسبة الاستقطاع %</label><input type="number" id="fWithholding" min="0" max="100" step="0.01" value="0"></div>
       <div class="field"><label for="fHold">سبب الحجز / النزاع</label>
-        <select id="fHold"><option value="none">بدون حجز</option><option value="price">فرق سعر</option><option value="qty">فرق كمية / استلام</option><option value="docs">مستندات ناقصة</option><option value="quality">جودة / مرتجع</option><option value="approval">بانتظار اعتماد</option><option value="other">سبب آخر</option></select>
+        <select id="fHold"><option value="none">بدون حجز</option><option value="price">فرق سعر</option><option value="qty">فرق كمية / استلام</option><option value="docs">مستندات ناقصة</option><option value="quality">مشكلة جودة أو مرتجع</option><option value="approval">بانتظار اعتماد</option><option value="other">سبب آخر</option></select>
       </div>
       <div class="field"><label for="fPlanned">تاريخ السداد المخطط</label><input type="date" id="fPlanned"></div>
       <div class="field"><label for="fDiscRate">خصم تعجيل السداد %</label><input type="number" id="fDiscRate" min="0" max="100" step="0.01" value="0"></div>
       <div class="field"><label for="fDiscDate">ينتهي الخصم في</label><input type="date" id="fDiscDate"></div>
-      <div class="field"><label for="fPoRef">رقم امر الشراء</label><input id="fPoRef" placeholder="PO-1001"></div>
-      <div class="field"><label for="fReceiptRef">رقم اذن الاستلام</label><input id="fReceiptRef" placeholder="GRN-1001"></div>
+      <div class="field"><label for="fPoRef">رقم أمر الشراء</label><input id="fPoRef" placeholder="PO-1001"></div>
+      <div class="field"><label for="fReceiptRef">رقم إذن الاستلام</label><input id="fReceiptRef" placeholder="GRN-1001"></div>
       <div class="field"><label for="fOrderedQty">الكمية المطلوبة</label><input type="number" id="fOrderedQty" min="0" step="0.01"></div>
       <div class="field"><label for="fReceivedQty">الكمية المستلمة</label><input type="number" id="fReceivedQty" min="0" step="0.01"></div>
       <div class="field"><label for="fInvoicedQty">الكمية المفوترة</label><input type="number" id="fInvoicedQty" min="0" step="0.01"></div>
-      <div class="field"><label for="fPoUnitPrice">سعر وحدة امر الشراء</label><input type="number" id="fPoUnitPrice" min="0" step="0.01"></div>
+      <div class="field"><label for="fPoUnitPrice">سعر وحدة أمر الشراء</label><input type="number" id="fPoUnitPrice" min="0" step="0.01"></div>
       <div class="field"><label for="fInvoiceUnitPrice">سعر وحدة الفاتورة</label><input type="number" id="fInvoiceUnitPrice" min="0" step="0.01"></div>
       <div class="field wide"><label for="fNotes">ملاحظات</label><textarea id="fNotes" rows="2" placeholder="ملاحظة اختيارية"></textarea></div>
     </form>
@@ -291,31 +291,31 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   </section>
 
   <section class="panel" aria-labelledby="v2Title">
-    <h2 id="v2Title">خطة السداد ومطابقة كشف المورد ولقطات الأعمار</h2>
+    <h2 id="v2Title">خطة السداد ومطابقة كشف المورد ونسخ أعمار المستحقات</h2>
     <div class="toolbar">
       <div class="field" style="flex:1 1 240px"><label for="stmtSupplier">المورد لمطابقة الكشف</label><select id="stmtSupplier"></select></div>
       <div class="field"><label for="stmtBalance">رصيد كشف المورد</label><input type="number" id="stmtBalance" step="0.01" placeholder="0.00"></div>
-      <button type="button" id="snapshotBtn" class="secondary">حفظ لقطة أعمار اليوم</button>
+      <button type="button" id="snapshotBtn" class="secondary">حفظ نسخة أعمار المستحقات اليوم</button>
     </div>
     <p id="stmtResult" role="status" aria-live="polite"></p>
     <h3>بنود تسوية كشف المورد المختار</h3>
     <div class="toolbar">
       <div class="field"><label for="stmtItemType">نوع البند</label><select id="stmtItemType">
-        <option value="invoice_not_recorded">فاتورة غير مسجلة عندنا</option>
-        <option value="payment_not_shown">سداد غير ظاهر في الكشف</option>
-        <option value="credit_not_applied">اشعار دائن غير مطبق</option>
-        <option value="timing">فرق توقيت</option><option value="other">اخرى</option></select></div>
-      <div class="field"><label for="stmtItemAmount">مبلغ موقع يضاف الى رصيد الكشف</label><input type="number" id="stmtItemAmount" step="0.01" placeholder="مثال: -5000"></div>
+        <option value="invoice_not_recorded">فاتورة في كشف المورد وغير مسجلة عندنا</option>
+        <option value="payment_not_shown">سداد لم يظهر في كشف المورد</option>
+        <option value="credit_not_applied">إشعار دائن لم يطبق بعد</option>
+        <option value="timing">فرق بسبب اختلاف تاريخ التسجيل</option><option value="other">أخرى</option></select></div>
+      <div class="field"><label for="stmtItemAmount">مبلغ بالزائد أو الناقص يضاف إلى رصيد الكشف</label><input type="number" id="stmtItemAmount" step="0.01" placeholder="مثال: -5000"></div>
       <div class="field"><label for="stmtItemOwner">المسؤول عن المتابعة</label><input id="stmtItemOwner"></div>
       <div class="field"><label for="stmtItemDue">تاريخ المتابعة</label><input type="date" id="stmtItemDue"></div>
       <div class="field wide"><label for="stmtItemNote">ملاحظة البند</label><input id="stmtItemNote"></div>
-      <button type="button" id="stmtItemAddBtn" class="secondary">اضافة بند تسوية</button>
+      <button type="button" id="stmtItemAddBtn" class="secondary">إضافة بند تسوية</button>
     </div>
     <div id="stmtItemList" class="muted"></div>
-    <p class="muted">المعادلة: الرصيد المعدل = رصيد الكشف + مجموع بنود التسوية المفتوحة بالمبالغ الموقعة. قارنه بصافي التطبيق، واغلق البند بعد حله فلا يدخل المعادلة.</p>
+    <p class="muted">المعادلة: رصيد الكشف المعدل = رصيد الكشف + مجموع بنود التسوية المفتوحة بالمبالغ بالزائد أو الناقص. قارنه بالصافي المسجل في التطبيق، واغلق البند بعد حله فلا يدخل المعادلة.</p>
     <p id="runResult" class="muted"></p>
     <div id="snapshotList" class="muted"></div>
-    <p class="muted">خطة السداد تشمل فقط الفواتير المفتوحة غير المحجوزة التي لها تاريخ سداد مخطط من «حتى تاريخ» وحتى 7 أيام بعده. لقطات الأعمار تُحفظ محلياً في متصفحك لمقارنة الاتجاه.</p>
+    <p class="muted">خطة السداد تشمل فقط الفواتير المفتوحة غير المحجوزة التي لها تاريخ سداد مخطط من «حتى تاريخ» وحتى 7 أيام بعده. نسخ أعمار المستحقات تُحفظ محليا في متصفحك لمقارنة الاتجاه.</p>
   </section>
 
   <section class="panel no-print" aria-labelledby="v4Title">
@@ -325,7 +325,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
       <div class="field wide"><label for="advSupplier">المورد</label><input id="advSupplier" placeholder="اسم المورد"></div>
       <div class="field"><label for="advDate">التاريخ</label><input type="date" id="advDate"></div>
       <div class="field"><label for="advAmount">المبلغ</label><input type="number" id="advAmount" min="0" step="0.01"></div>
-      <div class="field"><label for="advMethod">طريقة الدفع</label><select id="advMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>اخرى</option></select></div>
+      <div class="field"><label for="advMethod">طريقة الدفع</label><select id="advMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>أخرى</option></select></div>
       <div class="field"><label for="advRef">المرجع</label><input id="advRef" placeholder="رقم التحويل / الشيك"></div>
       <button type="button" id="advAddBtn">تسجيل الدفعة المقدمة</button>
     </div>
@@ -334,54 +334,54 @@ html[data-theme="dark"] .bar-track{background:#24423b}
       <div class="field wide"><label for="allocInvoice">الفاتورة (يدوي)</label><select id="allocInvoice"></select></div>
       <div class="field"><label for="allocAmount">مبلغ التخصيص</label><input type="number" id="allocAmount" min="0" step="0.01"></div>
       <button type="button" id="allocManualBtn" class="secondary">تخصيص يدوي</button>
-      <button type="button" id="allocAutoBtn" class="secondary">تخصيص تلقائي على الاقدم</button>
+      <button type="button" id="allocAutoBtn" class="secondary">تخصيص تلقائي على الأقدم</button>
     </div>
     <div id="advanceList" class="muted"></div>
     <h3>مقترح دفعة واعتمادها</h3>
     <div class="toolbar">
       <div class="field wide"><label for="propSupplier">المورد</label><input id="propSupplier" placeholder="اسم المورد"></div>
       <div class="field"><label for="propDate">تاريخ الدفع</label><input type="date" id="propDate"></div>
-      <div class="field"><label for="propAmount">النقد المدفوع</label><input type="number" id="propAmount" min="0" step="0.01"></div>
+      <div class="field"><label for="propAmount">النقد المدفوع فعلا</label><input type="number" id="propAmount" min="0" step="0.01"></div>
       <div class="field"><label for="propDiscount">خصم تعجيل ماخوذ</label><input type="number" id="propDiscount" min="0" step="0.01" value="0"></div>
-      <div class="field"><label for="propMethod">الطريقة</label><select id="propMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>اخرى</option></select></div>
+      <div class="field"><label for="propMethod">الطريقة</label><select id="propMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>أخرى</option></select></div>
       <div class="field"><label for="propRef">المرجع</label><input id="propRef"></div>
       <div class="field"><label for="propBy">المعد</label><input id="propBy" placeholder="اسم المعد"></div>
-      <button type="button" id="propAddBtn">بناء مقترح الدفعة</button>
+      <button type="button" id="propAddBtn">تجهيز مقترح الدفعة</button>
     </div>
     <div class="toolbar">
       <div class="field"><label for="approverName">المعتمد (مختلف عن المعد)</label><input id="approverName" placeholder="اسم المعتمد"></div>
       <div class="field wide"><label for="rejectReason">سبب الرفض عند الرفض</label><input id="rejectReason"></div>
     </div>
     <div id="proposalList" class="muted"></div>
-    <p class="muted">المقترح يوزع عند التنفيذ على اقدم الفواتير غير المحجوزة لنفس المورد. الخصم يخفض الصافي ولا يعد نقدا. المحجوز لا يدخل التخصيص التلقائي ولا تنفيذ المقترح.</p>
+    <p class="muted">المقترح يوزع عند التنفيذ على أقدم الفواتير غير المحجوزة لنفس المورد. الخصم يخفض الصافي ولا يعد نقدا. المحجوز لا يدخل التخصيص التلقائي ولا تنفيذ المقترح.</p>
   </section>
 
   <section class="panel" aria-labelledby="dupTitle">
     <h2 id="dupTitle">مخاطر تكرار الفواتير</h2>
     <div id="dupList" class="muted"></div>
-    <p class="muted">فحص تنبيهي فقط: لا حذف ولا حظر تلقائي. راجع اصل الفاتورة وامر الشراء واذن الاستلام قبل السداد.</p>
+    <p class="muted">فحص تنبيهي فقط: لا حذف ولا حظر تلقائي. راجع اصل الفاتورة وأمر الشراء وإذن الاستلام قبل السداد.</p>
   </section>
   <section class="panel" aria-labelledby="tableTitle">
     <h2 id="tableTitle">فواتير الموردين</h2>
     <div class="table-wrap">
       <table id="invoicesTable">
-        <caption>قائمة الفواتير مع الاستقطاع والصافي وأيام التأخير وشريحة العمر والأولوية والحالة</caption>
+        <caption>قائمة الفواتير مع الاستقطاع والصافي وأيام التأخير وفئة التأخير والأولوية والحالة</caption>
         <thead><tr>
           <th scope="col">المورد</th><th scope="col">رقم الفاتورة</th><th scope="col">تاريخ الفاتورة</th>
           <th scope="col">الاستحقاق</th><th scope="col">المبلغ</th><th scope="col">المسدد</th>
           <th scope="col">استقطاع %</th><th scope="col">قيمة الاستقطاع</th><th scope="col">الصافي المستحق</th>
-          <th scope="col">أيام التأخير</th><th scope="col">شريحة العمر</th><th scope="col">الأولوية</th>
+          <th scope="col">أيام التأخير</th><th scope="col">فئة التأخير</th><th scope="col">الأولوية</th>
           <th scope="col">المطابقة الثلاثية</th><th scope="col">خصم التعجيل</th><th scope="col">الحالة</th><th scope="col">الحجز / النزاع</th><th scope="col">السداد المخطط</th><th scope="col">ملاحظات</th><th scope="col" class="no-print">إجراءات</th>
         </tr></thead>
         <tbody id="tbody"></tbody>
       </table>
-      <div class="empty" id="emptyState" hidden>لا توجد فواتير مطابقة. ابدأ بإضافة فاتورة، أو استورد Excel/CSV، أو حمّل بيانات SAMPLE التجريبية للاستكشاف.</div>
+      <div class="empty" id="emptyState" hidden>لا توجد فواتير مطابقة. ابدأ بإضافة فاتورة، أو استورد Excel/CSV، أو حمل بيانات SAMPLE التجريبية للاستكشاف.</div>
     </div>
   </section>
 
   <footer>
-    مشروع محفظة/تعلّم (Portfolio / learning project) — أحمد عزت أحمد (Ahmed Ezzat Ahmed)، محاسب: تقارير مالية وP&amp;L وتسوية إيرادات، Microsoft 365 Excel.
-    الاصدار 5 — 2026-12-29. بيانات SAMPLE اختيارية ومُعلَّمة ولا تمثل أي شركة حقيقية. تُحفظ بياناتك محلياً في متصفحك (localStorage) ولا تُرسل لأي خادم، والحفظ المحلي غير مضمون — احتفظ بنسخة JSON احتياطية.
+    مشروع محفظة/تعلم (Portfolio / learning project) — أحمد عزت أحمد (Ahmed Ezzat Ahmed)، محاسب: تقارير مالية وP&amp;L وتسوية إيرادات، Microsoft 365 Excel.
+    الإصدار 5 — 29/12/2026. بيانات SAMPLE اختيارية ومُعلَمة ولا تمثل أي شركة حقيقية. تُحفظ بياناتك محليا في متصفحك (localStorage) ولا تُرسل لأي خادم، والحفظ المحلي غير مضمون — احتفظ بنسخة JSON احتياطية.
   </footer>
 </div>
 
@@ -404,6 +404,12 @@ function parseDateOnly(s){
   var d = new Date(Date.UTC(+p[0], +p[1]-1, +p[2]));
   return isNaN(d.getTime()) ? null : d;
 }
+function fmtDate(v){
+  var s=parseDateLoose(v); if(!s) return v==null?"":String(v);
+  var p=s.split("-"); return p[2]+"/"+p[1]+"/"+p[0];
+}
+function normAr(v){ return arToEnDigits(v).trim().toLowerCase().replace(/[\u064b-\u0652\u0640]/g,"")
+  .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," "); }
 function daysBetween(fromStr, toStr){
   var a = parseDateOnly(fromStr), b = parseDateOnly(toStr);
   if(!a || !b) return 0;
@@ -435,14 +441,14 @@ function paymentPriority(invoice, asOf){
 var PRIORITY_LABELS = {urgent:"عاجلة", medium:"متوسطة", normal:"عادية", none:"—"};
 function invoiceStatus(invoice, asOf){
   var net = netDue(invoice);
-  if(net <= 0) return "مسددة كلياً";
+  if(net <= 0) return "مسددة كليا";
   var d = daysOverdue(invoice, asOf);
   if(d > 0) return "متأخرة";
-  if((Number(invoice.paid)||0) > 0) return "مسددة جزئياً";
+  if((Number(invoice.paid)||0) > 0) return "مسددة جزئيا";
   if(d >= -7) return "مستحقة قريباً";
   return "مفتوحة";
 }
-var HOLD_LABELS={none:"بدون حجز",price:"فرق سعر",qty:"فرق كمية / استلام",docs:"مستندات ناقصة",quality:"جودة / مرتجع",approval:"بانتظار اعتماد",other:"سبب آخر"};
+var HOLD_LABELS={none:"بدون حجز",price:"فرق سعر",qty:"فرق كمية / استلام",docs:"مستندات ناقصة",quality:"مشكلة جودة أو مرتجع",approval:"بانتظار اعتماد",other:"سبب آخر"};
 function isHeld(invoice){ return netDue(invoice)>0 && !!invoice.holdReason && invoice.holdReason!=="none"; }
 /* ===== v5: three-way match, duplicate risk, statement items (pure) ===== */
 function optNum(v){ return (v==null||String(v).trim()==="")?null:Number(v); }
@@ -454,20 +460,20 @@ function threeWayMatch(inv, priceTolPct){
   var hasAny=!!(poRef||receiptRef||ordered!=null||received!=null||invoiced!=null||poPrice!=null||invPrice!=null);
   if(!hasAny) return {status:"غير مفحوصة",reasons:[],qtyVariance:0,priceVariancePct:0,priceVarianceAmount:0};
   var reasons=[], qtyVariance=0, priceVariancePct=0, priceVarianceAmount=0;
-  if(!poRef) reasons.push("امر الشراء غير مسجل");
-  if(!receiptRef) reasons.push("اذن الاستلام غير مسجل");
+  if(!poRef) reasons.push("أمر الشراء غير مسجل");
+  if(!receiptRef) reasons.push("إذن الاستلام غير مسجل");
   if((received==null)!==(invoiced==null)) reasons.push("كمية الاستلام او الفوترة ناقصة");
-  if(received!=null&&invoiced!=null&&invoiced>received){ qtyVariance=round2(invoiced-received); reasons.push("الكمية المفوترة اكبر من المستلمة بمقدار "+qtyVariance); }
-  if((poPrice==null)!==(invPrice==null)) reasons.push("سعر امر الشراء او الفاتورة ناقص");
+  if(received!=null&&invoiced!=null&&invoiced>received){ qtyVariance=round2(invoiced-received); reasons.push("الكمية المفوترة أكبر من المستلمة بمقدار "+qtyVariance); }
+  if((poPrice==null)!==(invPrice==null)) reasons.push("سعر أمر الشراء او الفاتورة ناقص");
   if(poPrice!=null&&invPrice!=null&&poPrice>0){
     priceVariancePct=round2(Math.abs(invPrice-poPrice)/poPrice*100);
     priceVarianceAmount=round2((invPrice-poPrice)*(invoiced!=null&&invoiced>0?invoiced:1));
-    if(priceVariancePct>tol) reasons.push("فرق سعر الوحدة "+priceVariancePct+"% اكبر من السماح "+tol+"% بمبلغ "+priceVarianceAmount);
+    if(priceVariancePct>tol) reasons.push("فرق سعر الوحدة "+priceVariancePct+"% أكبر من السماح "+tol+"% بمبلغ "+priceVarianceAmount);
   }
-  return {status:reasons.length?"محتاجة مراجعة":"مطابقة",reasons:reasons,qtyVariance:qtyVariance,
+  return {status:reasons.length?"تحتاج مراجعة":"مطابقة",reasons:reasons,qtyVariance:qtyVariance,
     priceVariancePct:priceVariancePct,priceVarianceAmount:priceVarianceAmount};
 }
-function needsMatchReview(inv){ return netDue(inv)>0 && threeWayMatch(inv).status==="محتاجة مراجعة"; }
+function needsMatchReview(inv){ return netDue(inv)>0 && threeWayMatch(inv).status==="تحتاج مراجعة"; }
 function matchReviewTotals(invoices){ var amount=0,count=0; invoices.forEach(function(inv){ if(needsMatchReview(inv)){amount+=netDue(inv);count+=1;} }); return {amount:round2(amount),count:count}; }
 function normalizeInvoiceNo(v){
   var s=String(v==null?"":v).toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -498,7 +504,7 @@ function duplicateSummary(invoices){
   var risks=duplicateRisks(invoices);
   return {count:risks.length,amount:round2(risks.reduce(function(t,r){return t+r.amountAtRisk;},0)),risks:risks};
 }
-var STATEMENT_ITEM_LABELS={invoice_not_recorded:"فاتورة غير مسجلة عندنا",payment_not_shown:"سداد غير ظاهر في الكشف",credit_not_applied:"اشعار دائن غير مطبق",timing:"فرق توقيت",other:"اخرى"};
+var STATEMENT_ITEM_LABELS={invoice_not_recorded:"فاتورة في كشف المورد وغير مسجلة عندنا",payment_not_shown:"سداد لم يظهر في كشف المورد",credit_not_applied:"إشعار دائن لم يطبق بعد",timing:"فرق بسبب اختلاف تاريخ التسجيل",other:"أخرى"};
 function adjustedStatement(invoices, supplier, statementBalance, items, asOf){
   var today=asOf||toISODate(new Date());
   var base=statementReconciliation(invoices,supplier,statementBalance);
@@ -517,7 +523,7 @@ function validateStatementItem(item){
   var errors=[];
   if(!String(item.supplier||"").trim()) errors.push("المورد مطلوب لبند التسوية");
   if(!STATEMENT_ITEM_LABELS[item.type]) errors.push("نوع بند التسوية غير معروف");
-  if(isNaN(Number(item.amount))||Number(item.amount)===0) errors.push("مبلغ بند التسوية موقع وغير صفري");
+  if(isNaN(Number(item.amount))||Number(item.amount)===0) errors.push("مبلغ بند التسوية يكون بالزائد أو الناقص ولا يكون صفرا");
   if(item.dueDate&&!parseDateLoose(item.dueDate)) errors.push("تاريخ متابعة بند التسوية غير صالح");
   if(item.cutoffDate&&!parseDateLoose(item.cutoffDate)) errors.push("تاريخ كشف بند التسوية غير صالح");
   return errors;
@@ -582,7 +588,7 @@ function sampleInvoices(today){
     inv("s5","شركة النور للتوريدات (SAMPLE)","SMP-1005",-27,3,64000,0,1,"SAMPLE — تستحق خلال 3 أيام، مبلغ كبير","none",3),
     inv("s6","مؤسسة الأفق للمواد (SAMPLE)","SMP-1006",-24,6,18750,0,0,"SAMPLE — تستحق خلال 6 أيام","none",6),
     inv("s7","شركة الريان للتغليف (SAMPLE)","SMP-1007",-10,20,33100,0,1,"SAMPLE — غير مستحقة بعد"),
-    inv("s8","مكتب السلام للخدمات (SAMPLE)","SMP-1008",-40,-10,20000,19000,5,"SAMPLE — مسددة كلياً بعد الاستقطاع"),
+    inv("s8","مكتب السلام للخدمات (SAMPLE)","SMP-1008",-40,-10,20000,19000,5,"SAMPLE — مسددة كليا بعد الاستقطاع"),
     inv("s9","شركة البيان للتوريدات (SAMPLE)","SMP-1009",-130,-100,54000,10000,1,"SAMPLE — متأخرة أكثر من 90","approval",null)
   ];
   var matchData={s1:["PO-SAMPLE-1","GRN-SAMPLE-1",100,100,100,850,850],
@@ -610,10 +616,10 @@ function applyAdvanceAllocation(invoices,advance,invoiceId,amount,date){
   if(!inv) return {ok:false,error:"الفاتورة غير موجودة"};
   if(inv.supplier!==advance.supplier) return {ok:false,error:"التخصيص لنفس المورد فقط"};
   if(isHeld(inv)) return {ok:false,error:"الفاتورة محجوزة"};
-  if(needsMatchReview(inv)) return {ok:false,error:"الفاتورة محتاجة مراجعة مطابقة ثلاثية"};
-  if(!(amt>0)) return {ok:false,error:"مبلغ التخصيص اكبر من صفر"};
-  if(amt>un+0.005) return {ok:false,error:"التخصيص اكبر من غير المخصص"};
-  if(amt>netDue(inv)+0.005) return {ok:false,error:"التخصيص اكبر من صافي الفاتورة"};
+  if(needsMatchReview(inv)) return {ok:false,error:"الفاتورة تحتاج مراجعة المطابقة الثلاثية"};
+  if(!(amt>0)) return {ok:false,error:"مبلغ التخصيص أكبر من صفر"};
+  if(amt>un+0.005) return {ok:false,error:"التخصيص أكبر من غير المخصص"};
+  if(amt>netDue(inv)+0.005) return {ok:false,error:"التخصيص أكبر من صافي الفاتورة"};
   inv.paid=round2((Number(inv.paid)||0)+amt); advance.allocated=round2((Number(advance.allocated)||0)+amt);
   return {ok:true,allocation:{id:"alloc-"+Date.now()+"-"+Math.round(Math.random()*9999),advanceId:advance.id,invoiceId:inv.id,supplier:advance.supplier,date:date||"",amount:amt}};
 }
@@ -637,7 +643,7 @@ function validateProposal(invoices,p){
   if((Number(p.amount)||0)+(Number(p.discount)||0)<=0)errors.push("النقد والخصم لا يكونان صفرا معا");
   if(!String(p.preparedBy||"").trim())errors.push("اسم المعد مطلوب");
   var plan=planAllocation(invoices,p.supplier,(Number(p.amount)||0)+(Number(p.discount)||0));
-  if(plan.remainder>0.005)errors.push("النقد والخصم اكبر من صافي فواتير المورد غير المحجوزة والمطابقة بمقدار "+plan.remainder);
+  if(plan.remainder>0.005)errors.push("النقد والخصم أكبر من صافي فواتير المورد غير المحجوزة والمطابقة بمقدار "+plan.remainder);
   return errors;
 }
 function approveProposal(p,approver){
@@ -694,7 +700,7 @@ function csvEscape(v){
 function invoicesToCsv(invoices){
   var lines = [CSV_HEADERS.join(",")];
   invoices.forEach(function(i){
-    lines.push([i.supplier,i.invoiceNo,i.invoiceDate,i.dueDate,i.amount,i.paid,i.withholdingRate,i.notes,i.holdReason||"none",i.plannedDate||"",i.discountRate||0,i.discountDate||"",i.discountTaken||0,i.poRef||"",i.receiptRef||"",i.orderedQty==null?"":i.orderedQty,i.receivedQty==null?"":i.receivedQty,i.invoicedQty==null?"":i.invoicedQty,i.poUnitPrice==null?"":i.poUnitPrice,i.invoiceUnitPrice==null?"":i.invoiceUnitPrice].map(csvEscape).join(","));
+    lines.push([i.supplier,i.invoiceNo,fmtDate(i.invoiceDate),fmtDate(i.dueDate),i.amount,i.paid,i.withholdingRate,i.notes,i.holdReason||"none",fmtDate(i.plannedDate||""),i.discountRate||0,fmtDate(i.discountDate||""),i.discountTaken||0,i.poRef||"",i.receiptRef||"",i.orderedQty==null?"":i.orderedQty,i.receivedQty==null?"":i.receivedQty,i.invoicedQty==null?"":i.invoicedQty,i.poUnitPrice==null?"":i.poUnitPrice,i.invoiceUnitPrice==null?"":i.invoiceUnitPrice].map(csvEscape).join(","));
   });
   return lines.join("\n")+"\n";
 }
@@ -728,10 +734,10 @@ function csvToInvoices(text){
     if(!supplier && !no) continue;
     out.push({
       id:"imp-"+Date.now()+"-"+r, supplier:supplier, invoiceNo:no,
-      invoiceDate:get("invoice_date"), dueDate:get("due_date"),
-      amount:Number(get("amount"))||0, paid:Number(get("paid_amount"))||0,
-      withholdingRate:Number(get("withholding_rate_percent"))||0, notes:get("notes"),
-      holdReason:(HOLD_LABELS[get("hold_reason")]?get("hold_reason"):"none"), plannedDate:get("planned_date"), discountRate:Number(get("discount_rate_percent"))||0, discountDate:get("discount_date"), discountTaken:Number(get("discount_taken"))||0,
+      invoiceDate:parseDateLoose(get("invoice_date")), dueDate:parseDateLoose(get("due_date")),
+      amount:parseNumberLoose(get("amount"))||0, paid:parseNumberLoose(get("paid_amount"))||0,
+      withholdingRate:parseNumberLoose(get("withholding_rate_percent"))||0, notes:get("notes"),
+      holdReason:(HOLD_LABELS[get("hold_reason")]?get("hold_reason"):(holdFromText(get("hold_reason"))||"none")), plannedDate:parseDateLoose(get("planned_date")), discountRate:parseNumberLoose(get("discount_rate_percent"))||0, discountDate:parseDateLoose(get("discount_date")), discountTaken:parseNumberLoose(get("discount_taken"))||0,
       poRef:get("po_ref"), receiptRef:get("receipt_ref"),
       orderedQty:get("ordered_qty")===""?null:Number(get("ordered_qty")),
       receivedQty:get("received_qty")===""?null:Number(get("received_qty")),
@@ -752,15 +758,16 @@ function parseNumberLoose(v){
   var n=Number(s); return isFinite(n)?n:NaN;
 }
 function parseDateLoose(v){
+  if(v instanceof Date && !isNaN(v.getTime())) return validYmd(v.getFullYear(),v.getMonth()+1,v.getDate());
   if(v==null||String(v).trim()==="") return "";
   var s=arToEnDigits(v).trim();
   if(/^\d+(\.\d+)?$/.test(s) && Number(s)>20000 && Number(s)<80000){ /* Excel serial */
     var d=new Date(Date.UTC(1899,11,30)+Math.round(Number(s))*86400000);
     return d.toISOString().slice(0,10);
   }
-  var m=s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  var m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
   if(m) return validYmd(+m[1],+m[2],+m[3]);
-  m=s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
   if(m) return validYmd(+m[3],+m[2],+m[1]);
   return "";
 }
@@ -773,19 +780,19 @@ function validateInvoice(inv, existing, ignoreId){
   var errors=[];
   if(!String(inv.supplier||"").trim()) errors.push("المورد مطلوب");
   if(!String(inv.invoiceNo||"").trim()) errors.push("رقم الفاتورة مطلوب");
-  if(!parseDateLoose(inv.invoiceDate)) errors.push("تاريخ الفاتورة غير صالح");
-  if(!parseDateLoose(inv.dueDate)) errors.push("تاريخ الاستحقاق غير صالح");
-  if(inv.plannedDate && !parseDateLoose(inv.plannedDate)) errors.push("تاريخ السداد المخطط غير صالح");
+  if(!parseDateLoose(inv.invoiceDate)) errors.push("تاريخ الفاتورة غير صالح، اكتبه يوم/شهر/سنة مثل 01/12/2026");
+  if(!parseDateLoose(inv.dueDate)) errors.push("تاريخ الاستحقاق غير صالح، اكتبه يوم/شهر/سنة مثل 31/12/2026");
+  if(inv.plannedDate && !parseDateLoose(inv.plannedDate)) errors.push("تاريخ السداد المخطط غير صالح، اكتبه يوم/شهر/سنة مثل 28/12/2026");
   if(parseDateLoose(inv.invoiceDate)&&parseDateLoose(inv.dueDate)&&inv.dueDate<inv.invoiceDate) errors.push("تاريخ الاستحقاق قبل تاريخ الفاتورة");
   if(!(Number(inv.amount)>0)) errors.push("مبلغ الفاتورة يجب أن يكون أكبر من صفر");
-  if(Number(inv.paid)<0||isNaN(Number(inv.paid))) errors.push("المبلغ المسدد لا يكون سالبًا");
+  if(Number(inv.paid)<0||isNaN(Number(inv.paid))) errors.push("المبلغ المسدد لا يكون سالبا");
   if(Number(inv.withholdingRate)<0||Number(inv.withholdingRate)>100||isNaN(Number(inv.withholdingRate))) errors.push("نسبة الاستقطاع بين 0 و100");
-  if(Number(inv.amount)>0 && netDue(inv)<-0.005) errors.push("المسدد والخصم اكبر من المستحق بعد الاستقطاع");
+  if(Number(inv.amount)>0 && netDue(inv)<-0.005) errors.push("المسدد والخصم أكبر من المستحق بعد الاستقطاع");
   if(Number(inv.discountRate||0)<0||Number(inv.discountRate||0)>100||isNaN(Number(inv.discountRate||0))) errors.push("نسبة خصم التعجيل بين 0 و100");
-  if(inv.discountDate && !parseDateLoose(inv.discountDate)) errors.push("تاريخ انتهاء الخصم غير صالح");
-  if(Number(inv.discountTaken||0)<0||isNaN(Number(inv.discountTaken||0))) errors.push("الخصم الماخوذ لا يكون سالبا");
+  if(inv.discountDate && !parseDateLoose(inv.discountDate)) errors.push("تاريخ انتهاء الخصم غير صالح، اكتبه يوم/شهر/سنة مثل 20/12/2026");
+  if(Number(inv.discountTaken||0)<0||isNaN(Number(inv.discountTaken||0))) errors.push("الخصم المأخوذ لا يكون سالبا");
   if(inv.holdReason && !HOLD_LABELS[inv.holdReason]) errors.push("سبب حجز غير معروف");
-  [["orderedQty","الكمية المطلوبة"],["receivedQty","الكمية المستلمة"],["invoicedQty","الكمية المفوترة"],["poUnitPrice","سعر وحدة امر الشراء"],["invoiceUnitPrice","سعر وحدة الفاتورة"]].forEach(function(f){
+  [["orderedQty","الكمية المطلوبة"],["receivedQty","الكمية المستلمة"],["invoicedQty","الكمية المفوترة"],["poUnitPrice","سعر وحدة أمر الشراء"],["invoiceUnitPrice","سعر وحدة الفاتورة"]].forEach(function(f){
     var v=inv[f[0]]; if(v!=null&&String(v).trim()!==""&&(isNaN(Number(v))||Number(v)<0)) errors.push(f[1]+" لا تكون سالبة"); });
   var dup=(existing||[]).some(function(x){ return x.id!==ignoreId &&
     String(x.supplier).trim().toLowerCase()===String(inv.supplier).trim().toLowerCase() &&
@@ -798,43 +805,44 @@ var HEADER_ALIASES={
   invoiceNo:["invoice_no","invoice no","invoice number","رقم الفاتورة","الفاتورة"],
   invoiceDate:["invoice_date","invoice date","تاريخ الفاتورة"],
   dueDate:["due_date","due date","تاريخ الاستحقاق","الاستحقاق"],
-  amount:["amount","invoice amount","المبلغ","مبلغ الفاتورة","القيمة"],
+  amount:["amount","invoice amount","المبلغ","مبلغ الفاتورة","القيمة","إجمالي الفاتورة"],
   paid:["paid_amount","paid","المسدد","المبلغ المسدد","المدفوع"],
   withholdingRate:["withholding_rate_percent","withholding","withholding %","نسبة الاستقطاع","الاستقطاع %","استقطاع %"],
   notes:["notes","note","ملاحظات","ملاحظة"],
   holdReason:["hold_reason","hold","سبب الحجز","الحجز / النزاع","الحجز"],
   discountRate:["discount_rate_percent","discount %","نسبة خصم التعجيل","خصم التعجيل %"],
   discountDate:["discount_date","discount expiry","تاريخ انتهاء الخصم","ينتهي الخصم في"],
-  discountTaken:["discount_taken","الخصم الماخوذ","خصم ماخوذ"],
-  plannedDate:["planned_date","planned date","تاريخ السداد المخطط","السداد المخطط"],
-  poRef:["po_ref","po ref","po number","purchase order","purchase order ref","امر الشراء","أمر الشراء","رقم امر الشراء","رقم أمر الشراء"],
-  receiptRef:["receipt_ref","receipt ref","goods receipt","grn","اذن الاستلام","إذن الاستلام","رقم اذن الاستلام","رقم إذن الاستلام"],
-  orderedQty:["ordered_qty","ordered qty","ordered quantity","الكمية المطلوبة","كمية امر الشراء"],
+  discountTaken:["discount_taken","الخصم المأخوذ","خصم مأخوذ","الخصم الماخوذ"],
+  plannedDate:["planned_date","planned date","تاريخ السداد المخطط","السداد المخطط","تاريخ السداد"],
+  poRef:["po_ref","po ref","po number","purchase order","purchase order ref","أمر الشراء","أمر الشراء","رقم أمر الشراء","رقم أمر الشراء"],
+  receiptRef:["receipt_ref","receipt ref","goods receipt","grn","إذن الاستلام","إذن الاستلام","رقم إذن الاستلام","رقم إذن الاستلام"],
+  orderedQty:["ordered_qty","ordered qty","ordered quantity","الكمية المطلوبة","كمية أمر الشراء"],
   receivedQty:["received_qty","received qty","received quantity","الكمية المستلمة","كمية الاستلام"],
   invoicedQty:["invoiced_qty","invoiced qty","invoiced quantity","الكمية المفوترة","كمية الفاتورة"],
-  poUnitPrice:["po_unit_price","po unit price","سعر امر الشراء","سعر وحدة امر الشراء"],
+  poUnitPrice:["po_unit_price","po unit price","سعر أمر الشراء","سعر وحدة أمر الشراء"],
   invoiceUnitPrice:["invoice_unit_price","invoice unit price","سعر الفاتورة","سعر وحدة الفاتورة"]
 };
 function headerIndexMap(row){
-  var norm=(row||[]).map(function(h){return arToEnDigits(h).trim().toLowerCase().replace(/\s+/g," ");});
+  var norm=(row||[]).map(function(h){return normAr(h);});
   var idx={};
   Object.keys(HEADER_ALIASES).forEach(function(k){
-    for(var i=0;i<norm.length;i++){ if(HEADER_ALIASES[k].indexOf(norm[i])>=0){ idx[k]=i; break; } }
+    var aliases=HEADER_ALIASES[k].map(normAr);
+    for(var i=0;i<norm.length;i++){ if(aliases.indexOf(norm[i])>=0){ idx[k]=i; break; } }
   });
   return idx;
 }
 function holdFromText(v){
   var s=String(v||"").trim(); if(!s) return "none";
   if(HOLD_LABELS[s]) return s;
-  for(var k in HOLD_LABELS){ if(HOLD_LABELS[k]===s) return k; }
+  for(var k in HOLD_LABELS){ if(normAr(HOLD_LABELS[k])===normAr(s)) return k; }
   return null;
 }
 function rowsToInvoices(rows){
   rows=(rows||[]).filter(function(r){return r&&r.some(function(c){return String(c==null?"":c).trim()!=="";});});
   var headAt=-1, idx=null;
-  for(var i=0;i<Math.min(rows.length,6);i++){ var m=headerIndexMap(rows[i]);
+  for(var i=0;i<Math.min(rows.length,10);i++){ var m=headerIndexMap(rows[i]);
     if(m.supplier!=null&&m.amount!=null){ headAt=i; idx=m; break; } }
-  if(headAt<0) return {invoices:[],errors:["لم يتم العثور على صف عناوين صالح (يلزم عمودا المورد والمبلغ على الأقل، عربي أو إنجليزي)."]};
+  if(headAt<0) return {invoices:[],errors:["لم يتم العثور على صف العناوين. لازم يكون في الملف عمود المورد وعمود المبلغ على الأقل، بالعربي أو الإنجليزي. مثال للعناوين: المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ. واكتب التاريخ يوم/شهر/سنة مثل 31/12/2026."]};
   var out=[], errors=[];
   for(var r=headAt+1;r<rows.length;r++){
     var row=rows[r], line=r+1;
@@ -853,7 +861,7 @@ function rowsToInvoices(rows){
       invoiceUnitPrice:get("invoiceUnitPrice")===""?null:parseNumberLoose(get("invoiceUnitPrice"))};
     var errs=validateInvoice(inv,out,null);
     if(hold===null) errs.push("سبب حجز غير معروف: "+get("holdReason"));
-    if(get("plannedDate")&&!inv.plannedDate) errs.push("تاريخ السداد المخطط غير صالح");
+    if(get("plannedDate")&&!inv.plannedDate) errs.push("تاريخ السداد المخطط غير صالح، اكتبه يوم/شهر/سنة مثل 28/12/2026");
     if(errs.length) errors.push("صف "+line+": "+errs.join("؛ "));
     else out.push(inv);
   }
@@ -894,35 +902,39 @@ function validateBackup(data){
     snapshots:Array.isArray(data.snapshots)?data.snapshots:[],advances:Array.isArray(data.advances)?data.advances:[],proposals:Array.isArray(data.proposals)?data.proposals:[],allocations:Array.isArray(data.allocations)?data.allocations:[]};
 }
 function xmlEsc(v){ return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function xDate(v){ var s=parseDateLoose(v); return s?{__xdate:s}:""; }
 function buildExcelXml(invoices,asOf,advances,proposals,statementItems){
   var k=computeKpis(invoices,asOf), bt=bucketTotals(invoices,asOf);
   var sheets=[
     {name:"ملخص",headers:["المؤشر","القيمة"],rows:[
-      ["حتى تاريخ",asOf],["إجمالي الصافي المستحق",k.totalNet],["المبلغ المتأخر",k.overdueAmount],
+      ["حتى تاريخ",xDate(asOf)],["إجمالي الصافي المستحق",k.totalNet],["المبلغ المتأخر",k.overdueAmount],
       ["يستحق خلال 7 أيام",k.dueNext7],["فواتير مفتوحة",k.openCount],
-      ["محجوزة / متنازع عليها",k.heldAmount],["خطة سداد 7 أيام",k.paymentRun7],["مطابقة ثلاثية محتاجة مراجعة",k.matchReviewAmount],
-      ["عدد محتاجة مراجعة",k.matchReviewCount],["مخاطر تكرار (ازواج)",k.duplicateRiskCount],
-      ["مبلغ مخاطر التكرار",k.duplicateRiskAmount]]},
-    {name:"الفواتير",headers:["المورد","رقم الفاتورة","تاريخ الفاتورة","تاريخ الاستحقاق","المبلغ","المسدد","استقطاع %","قيمة الاستقطاع","الصافي المستحق","أيام التأخير","شريحة العمر","الأولوية","الحالة","الحجز / النزاع","السداد المخطط","ملاحظات"],
-     rows:invoices.map(function(i){return [i.supplier,i.invoiceNo,i.invoiceDate,i.dueDate,Number(i.amount),Number(i.paid),Number(i.withholdingRate),
+      ["محجوزة / متنازع عليها",k.heldAmount],["خطة سداد 7 أيام",k.paymentRun7],["فواتير تحتاج مراجعة المطابقة الثلاثية",k.matchReviewAmount],
+      ["عدد الفواتير التي تحتاج مراجعة",k.matchReviewCount],["فواتير مكررة محتملة (عدد الأزواج)",k.duplicateRiskCount],
+      ["المبلغ المعرض للتكرار",k.duplicateRiskAmount]]},
+    {name:"الفواتير",headers:["المورد","رقم الفاتورة","تاريخ الفاتورة","تاريخ الاستحقاق","المبلغ","المسدد","نسبة الاستقطاع","قيمة الاستقطاع","الصافي المستحق","أيام التأخير","فئة التأخير","الأولوية","الحالة","سبب الحجز","تاريخ السداد المخطط","نسبة خصم التعجيل","تاريخ انتهاء الخصم","الخصم المأخوذ","رقم أمر الشراء","رقم إذن الاستلام","الكمية المطلوبة","الكمية المستلمة","الكمية المفوترة","سعر وحدة أمر الشراء","سعر وحدة الفاتورة","ملاحظات"],
+     rows:invoices.map(function(i){return [i.supplier,i.invoiceNo,xDate(i.invoiceDate),xDate(i.dueDate),Number(i.amount),Number(i.paid),Number(i.withholdingRate),
        withholdingValue(i.amount,i.withholdingRate),netDue(i),netDue(i)<=0?"":daysOverdue(i,asOf),
        BUCKET_LABELS[agingBucket(i,asOf)],PRIORITY_LABELS[paymentPriority(i,asOf)],invoiceStatus(i,asOf),
-       HOLD_LABELS[i.holdReason||"none"],i.plannedDate||"",i.notes||""];})},
+       HOLD_LABELS[i.holdReason||"none"],xDate(i.plannedDate||""),Number(i.discountRate)||0,xDate(i.discountDate||""),Number(i.discountTaken)||0,
+       i.poRef||"",i.receiptRef||"",i.orderedQty==null?"":Number(i.orderedQty),i.receivedQty==null?"":Number(i.receivedQty),
+       i.invoicedQty==null?"":Number(i.invoicedQty),i.poUnitPrice==null?"":Number(i.poUnitPrice),
+       i.invoiceUnitPrice==null?"":Number(i.invoiceUnitPrice),i.notes||""];})},
     {name:"الموردون",headers:["المورد","الصافي المستحق المفتوح"],
      rows:supplierTotals(invoices).map(function(x){return [x.supplier,x.total];})},
-    {name:"دفعات واعتماد",headers:["النوع","المورد","التاريخ","المبلغ / النقد","المخصص / الخصم","غير المخصص / الحالة","المرجع","المعد","المعتمد"],
-     rows:(advances||[]).map(function(a){return ["دفعة مقدمة",a.supplier,a.date,Number(a.amount),Number(a.allocated)||0,advanceUnallocated(a),a.reference||"","",""];})
-       .concat((proposals||[]).map(function(pr){return ["مقترح دفعة",pr.supplier,pr.date,Number(pr.amount),Number(pr.discount)||0,pr.status,pr.reference||"",pr.preparedBy||"",pr.approvedBy||""];}))},
-    {name:"مطابقة ثلاثية",headers:["المورد","رقم الفاتورة","امر الشراء","اذن الاستلام","الكمية المطلوبة","الكمية المستلمة","الكمية المفوترة","سعر وحدة امر الشراء","سعر وحدة الفاتورة","الحالة","الاسباب","فرق الكمية","فرق السعر %","فرق السعر مبلغ"],
+    {name:"الدفعات المقدمة ومقترحات الدفع",headers:["النوع","المورد","التاريخ","المبلغ","المخصص أو الخصم","غير المخصص أو الحالة","المرجع","المعد","المعتمد"],
+     rows:(advances||[]).map(function(a){return ["دفعة مقدمة",a.supplier,xDate(a.date),Number(a.amount),Number(a.allocated)||0,advanceUnallocated(a),a.reference||"","",""];})
+       .concat((proposals||[]).map(function(pr){return ["مقترح دفعة",pr.supplier,xDate(pr.date),Number(pr.amount),Number(pr.discount)||0,pr.status,pr.reference||"",pr.preparedBy||"",pr.approvedBy||""];}))},
+    {name:"مطابقة ثلاثية",headers:["المورد","رقم الفاتورة","أمر الشراء","إذن الاستلام","الكمية المطلوبة","الكمية المستلمة","الكمية المفوترة","سعر وحدة أمر الشراء","سعر وحدة الفاتورة","الحالة","الأسباب","فرق الكمية","فرق السعر %","فرق السعر مبلغ"],
      rows:invoices.map(function(i){var m=threeWayMatch(i);return [i.supplier,i.invoiceNo,i.poRef||"",i.receiptRef||"",
        i.orderedQty==null?"":Number(i.orderedQty),i.receivedQty==null?"":Number(i.receivedQty),i.invoicedQty==null?"":Number(i.invoicedQty),
        i.poUnitPrice==null?"":Number(i.poUnitPrice),i.invoiceUnitPrice==null?"":Number(i.invoiceUnitPrice),
        m.status,m.reasons.join("؛ "),m.qtyVariance,m.priceVariancePct,m.priceVarianceAmount];})},
-    {name:"مخاطر التكرار",headers:["المورد الاول","الفاتورة الاولى","المورد الثاني","الفاتورة الثانية","المستوى","النقاط","المبلغ المعرض","السبب"],
+    {name:"مخاطر التكرار",headers:["المورد الأول","الفاتورة الأولى","المورد الثاني","الفاتورة الثانية","المستوى","النقاط","المبلغ المعرض","السبب"],
      rows:duplicateRisks(invoices).map(function(r){return [r.aSupplier,r.aInvoiceNo,r.bSupplier,r.bInvoiceNo,r.level,r.score,r.amountAtRisk,r.reasons.join("؛ ")];})},
-    {name:"بنود تسوية الكشف",headers:["المورد","تاريخ الكشف","النوع","مبلغ موقع","المسؤول","تاريخ المتابعة","الحالة","ملاحظة"],
-     rows:(statementItems||[]).map(function(x){return [x.supplier,x.cutoffDate||"",STATEMENT_ITEM_LABELS[x.type]||x.type,Number(x.amount),x.owner||"",x.dueDate||"",x.status==="done"?"مغلق":"مفتوح",x.note||""];})},
-    {name:"شرائح الأعمار",headers:["الشريحة","الصافي المستحق"],rows:[
+    {name:"بنود تسوية الكشف",headers:["المورد","تاريخ الكشف","النوع","مبلغ بالزائد أو الناقص","المسؤول","تاريخ المتابعة","الحالة","ملاحظة"],
+     rows:(statementItems||[]).map(function(x){return [x.supplier,xDate(x.cutoffDate||""),STATEMENT_ITEM_LABELS[x.type]||x.type,Number(x.amount),x.owner||"",xDate(x.dueDate||""),x.status==="done"?"مغلق":"مفتوح",x.note||""];})},
+    {name:"فئات التأخير",headers:["الشريحة","الصافي المستحق"],rows:[
       ["غير مستحقة بعد",bt["not-due"]],["1–30 يوم",bt["1-30"]],["31–60 يوم",bt["31-60"]],
       ["61–90 يوم",bt["61-90"]],["أكثر من 90 يوم",bt["90+"]]]}
   ];
@@ -930,16 +942,19 @@ function buildExcelXml(invoices,asOf,advances,proposals,statementItems){
   out+='<Styles><Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#FFFFFF"/><Interior ss:Color="#062E2B" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center"/></Style>'
     +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#0C5A52" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:WrapText="1"/></Style>'
     +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
+    +'<Style ss:ID="date"><NumberFormat ss:Format="dd/mm/yyyy"/></Style>'
+    +'<Style ss:ID="dateband"><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/><NumberFormat ss:Format="dd/mm/yyyy"/></Style>'
     +'<Style ss:ID="band"><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style></Styles>';
   sheets.forEach(function(sh){
     out+='<Worksheet ss:Name="'+xmlEsc(sh.name)+'"><Table>';
     sh.headers.forEach(function(h,ci){ var w=Math.max(String(h).length,13);
-      sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[ci]==null?"":r[ci]).length,40));});
+      sh.rows.forEach(function(r){var cv=r[ci];w=Math.max(w,Math.min(String(cv&&cv.__xdate?fmtDate(cv.__xdate):(cv==null?"":cv)).length,40));});
       out+='<Column ss:Width="'+(w*7.5)+'"/>'; });
     out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(sh.headers.length-1)+'" ss:StyleID="title"><Data ss:Type="String">'
-      +xmlEsc("متتبّع أعمار مستحقات الموردين — "+sh.name+" — حتى "+asOf)+'</Data></Cell></Row>';
+      +xmlEsc("متابعة أعمار مستحقات الموردين — "+sh.name+" — حتى "+fmtDate(asOf))+'</Data></Cell></Row>';
     out+='<Row>'+sh.headers.map(function(h){return '<Cell ss:StyleID="head"><Data ss:Type="String">'+xmlEsc(h)+'</Data></Cell>';}).join("")+'</Row>';
     sh.rows.forEach(function(r,ri){ out+='<Row>'+r.map(function(v){
+      if(v&&v.__xdate) return '<Cell ss:StyleID="'+(ri%2?"dateband":"date")+'"><Data ss:Type="DateTime">'+v.__xdate+'T00:00:00.000</Data></Cell>';
       return typeof v==="number"
         ? '<Cell ss:StyleID="num"><Data ss:Type="Number">'+v+'</Data></Cell>'
         : '<Cell'+(ri%2?' ss:StyleID="band"':"")+'><Data ss:Type="String">'+xmlEsc(v)+'</Data></Cell>';
@@ -952,7 +967,7 @@ function buildExcelXml(invoices,asOf,advances,proposals,statementItems){
 if(typeof module!=="undefined" && module.exports){
   module.exports={round2:round2,withholdingValue:withholdingValue,netDue:netDue,daysBetween:daysBetween,
     daysOverdue:daysOverdue,agingBucket:agingBucket,paymentPriority:paymentPriority,invoiceStatus:invoiceStatus,
-    computeKpis:computeKpis,isHeld:isHeld,heldTotals:heldTotals,paymentRun:paymentRun,statementReconciliation:statementReconciliation,agingSnapshot:agingSnapshot,snapshotDelta:snapshotDelta,HOLD_LABELS:HOLD_LABELS,bucketTotals:bucketTotals,priorityTotals:priorityTotals,supplierTotals:supplierTotals,sampleInvoices:sampleInvoices,invoicesToCsv:invoicesToCsv,csvToInvoices:csvToInvoices,parseCsv:parseCsv,validateInvoice:validateInvoice,rowsToInvoices:rowsToInvoices,csvToInvoicesV3:csvToInvoicesV3,parseDateLoose:parseDateLoose,parseNumberLoose:parseNumberLoose,makeBackup:makeBackup,validateBackup:validateBackup,buildExcelXml:buildExcelXml,headerIndexMap:headerIndexMap,advanceUnallocated:advanceUnallocated,planAllocation:planAllocation,applyAdvanceAllocation:applyAdvanceAllocation,earlyDiscountPotential:earlyDiscountPotential,discountSummary:discountSummary,validateProposal:validateProposal,approveProposal:approveProposal,rejectProposal:rejectProposal,executeProposal:executeProposal,sampleAdvances:sampleAdvances,sampleProposals:sampleProposals,threeWayMatch:threeWayMatch,needsMatchReview:needsMatchReview,matchReviewTotals:matchReviewTotals,normalizeInvoiceNo:normalizeInvoiceNo,duplicateRisks:duplicateRisks,duplicateSummary:duplicateSummary,adjustedStatement:adjustedStatement,validateStatementItem:validateStatementItem,STATEMENT_ITEM_LABELS:STATEMENT_ITEM_LABELS,eligibleInvoices:eligibleInvoices};
+    computeKpis:computeKpis,isHeld:isHeld,heldTotals:heldTotals,paymentRun:paymentRun,statementReconciliation:statementReconciliation,agingSnapshot:agingSnapshot,snapshotDelta:snapshotDelta,HOLD_LABELS:HOLD_LABELS,bucketTotals:bucketTotals,priorityTotals:priorityTotals,supplierTotals:supplierTotals,sampleInvoices:sampleInvoices,invoicesToCsv:invoicesToCsv,csvToInvoices:csvToInvoices,parseCsv:parseCsv,validateInvoice:validateInvoice,rowsToInvoices:rowsToInvoices,csvToInvoicesV3:csvToInvoicesV3,parseDateLoose:parseDateLoose,parseNumberLoose:parseNumberLoose,makeBackup:makeBackup,validateBackup:validateBackup,buildExcelXml:buildExcelXml,fmtDate:fmtDate,headerIndexMap:headerIndexMap,advanceUnallocated:advanceUnallocated,planAllocation:planAllocation,applyAdvanceAllocation:applyAdvanceAllocation,earlyDiscountPotential:earlyDiscountPotential,discountSummary:discountSummary,validateProposal:validateProposal,approveProposal:approveProposal,rejectProposal:rejectProposal,executeProposal:executeProposal,sampleAdvances:sampleAdvances,sampleProposals:sampleProposals,threeWayMatch:threeWayMatch,needsMatchReview:needsMatchReview,matchReviewTotals:matchReviewTotals,normalizeInvoiceNo:normalizeInvoiceNo,duplicateRisks:duplicateRisks,duplicateSummary:duplicateSummary,adjustedStatement:adjustedStatement,validateStatementItem:validateStatementItem,STATEMENT_ITEM_LABELS:STATEMENT_ITEM_LABELS,eligibleInvoices:eligibleInvoices};
 }
 
 /* ===== Browser app (skipped when loaded headlessly) ===== */
@@ -985,7 +1000,7 @@ if(typeof document!=="undefined"){
     $("kpiOpen").textContent=String(k.openCount);
     $("kpiHeld").textContent=fmt(k.heldAmount); $("kpiHeldHint").textContent=k.heldCount+" فاتورة مفتوحة محجوزة / متنازع عليها";
     $("kpiRun").textContent=fmt(k.paymentRun7); $("kpiRunHint").textContent=k.paymentRunCount+" فاتورة مخططة غير محجوزة خلال 7 أيام";
-    $("printSummary").textContent="حتى تاريخ "+date+" — إجمالي الصافي المستحق "+fmt(k.totalNet)
+     $("printSummary").textContent="حتى تاريخ "+fmtDate(date)+" — إجمالي الصافي المستحق "+fmt(k.totalNet)
       +" · المتأخر "+fmt(k.overdueAmount)+" · يستحق خلال 7 أيام "+fmt(k.dueNext7)
       +" · فواتير مفتوحة "+k.openCount+" · محجوز/متنازع "+fmt(k.heldAmount)
       +" · خطة سداد 7 أيام "+fmt(k.paymentRun7)+".";
@@ -993,7 +1008,7 @@ if(typeof document!=="undefined"){
     $("kpiAdv").textContent=fmt(advUn); $("kpiAdvHint").textContent=advances.filter(function(a){return advanceUnallocated(a)>0;}).length+" دفعة بها رصيد غير مخصص";
     $("kpiDisc").textContent=fmt(ds.amount); $("kpiDiscHint").textContent=ds.count+" فاتورة · ينتهي خلال 7 أيام "+fmt(ds.expiring7);
     $("kpiMatch").textContent=fmt(k.matchReviewAmount); $("kpiMatchHint").textContent=k.matchReviewCount+" فاتورة خارج خطة السداد والتخصيص حتى تتصحح";
-    $("kpiDup").textContent=String(k.duplicateRiskCount); $("kpiDupHint").textContent="ازواج محتملة — مبلغ معرض "+fmt(k.duplicateRiskAmount);
+    $("kpiDup").textContent=String(k.duplicateRiskCount); $("kpiDupHint").textContent="أزواج محتملة — المبلغ المعرض للتكرار "+fmt(k.duplicateRiskAmount);
     renderDuplicates();
     $("kpiProp").textContent=fmt(pend.reduce(function(t,x){return t+Number(x.amount||0);},0)); $("kpiPropHint").textContent=pend.length+" مقترح بانتظار الاعتماد";
     renderV2(date,k); renderV4(date);
@@ -1014,7 +1029,7 @@ if(typeof document!=="undefined"){
       var pillClass=pr==="urgent"?"urgent":pr==="medium"?"medium":pr==="normal"?"normal":"paid";
       return "<tr>"
         +"<td>"+esc(inv.supplier)+"</td><td>"+esc(inv.invoiceNo)+"</td>"
-        +"<td class='num'>"+esc(inv.invoiceDate)+"</td><td class='num'>"+esc(inv.dueDate)+"</td>"
+        +"<td class='num'>"+esc(fmtDate(inv.invoiceDate))+"</td><td class='num'>"+esc(fmtDate(inv.dueDate))+"</td>"
         +"<td class='num'>"+fmt(inv.amount)+"</td><td class='num'>"+fmt(inv.paid)+"</td>"
         +"<td class='num'>"+fmt(inv.withholdingRate)+"%</td>"
         +"<td class='num'>"+fmt(withholdingValue(inv.amount,inv.withholdingRate))+"</td>"
@@ -1022,11 +1037,11 @@ if(typeof document!=="undefined"){
         +"<td class='num'>"+(net<=0?"—":d)+"</td>"
         +"<td>"+esc(BUCKET_LABELS[agingBucket(inv,date)])+"</td>"
         +"<td><span class='pill "+pillClass+"'>"+esc(PRIORITY_LABELS[pr])+"</span></td>"
-        + (function(){var m=threeWayMatch(inv);var cls=m.status==="مطابقة"?"paid":m.status==="محتاجة مراجعة"?"review":"normal";
+        + (function(){var m=threeWayMatch(inv);var cls=m.status==="مطابقة"?"paid":m.status==="تحتاج مراجعة"?"review":"normal";
         return "<td><span class='pill "+cls+"'>"+esc(m.status)+"</span>"+(m.reasons.length?"<span class='match-reasons'>"+esc(m.reasons.join("؛ "))+"</span>":"")+"</td>";})()
-        + "<td class='num'>"+(earlyDiscountPotential(inv,date)>0?fmt(earlyDiscountPotential(inv,date))+" حتى "+esc(inv.discountDate):(Number(inv.discountTaken)>0?"ماخوذ "+fmt(inv.discountTaken):"—"))+"</td>"
+        + "<td class='num'>"+(earlyDiscountPotential(inv,date)>0?fmt(earlyDiscountPotential(inv,date))+" حتى "+esc(fmtDate(inv.discountDate)):(Number(inv.discountTaken)>0?"مأخوذ "+fmt(inv.discountTaken):"—"))+"</td>"
         + "<td>"+esc(invoiceStatus(inv,date))+"</td>"
-        +"<td>"+esc(HOLD_LABELS[inv.holdReason]||"بدون حجز")+"</td><td class='num'>"+esc(inv.plannedDate||"—")+"</td>"
+        +"<td>"+esc(HOLD_LABELS[inv.holdReason]||"بدون حجز")+"</td><td class='num'>"+esc(inv.plannedDate?fmtDate(inv.plannedDate):"—")+"</td>"
         +"<td class='notes'>"+esc(inv.notes||"")+"</td>"
         +"<td class='no-print'><button type='button' class='small secondary' data-edit='"+esc(inv.id)+"'>تعديل</button> "
         +"<button type='button' class='small danger-btn' data-del='"+esc(inv.id)+"'>حذف</button></td></tr>";
@@ -1042,19 +1057,19 @@ if(typeof document!=="undefined"){
     if(current&&suppliers.some(function(x){return x.supplier===current;})) sel.value=current;
     if(sel.value&&$("stmtBalance").value!==""){
       var rec=adjustedStatement(invoices,sel.value,$("stmtBalance").value,statementItems,date);
-      $("stmtResult").textContent="مطابقة كشف "+rec.supplier+": صافي التطبيق "+fmt(rec.appNet)+" — رصيد الكشف "+fmt(rec.statementBalance)
+      $("stmtResult").textContent="مطابقة كشف "+rec.supplier+": الصافي المسجل في التطبيق "+fmt(rec.appNet)+" — رصيد الكشف "+fmt(rec.statementBalance)
         +" + بنود مفتوحة "+fmt(rec.openItemsTotal)+" = المعدل "+fmt(rec.adjustedBalance)+" — الفرق "+fmt(rec.difference)
         +(rec.matched?" ✓ مطابق بعد التسوية":" ✗ يحتاج متابعة")
-        +" — بنود مفتوحة "+rec.openCount+" منها متاخرة المتابعة "+rec.overdueCount+" ومغلقة "+rec.doneCount
-        +(rec.matched&&rec.overdueCount===0?" — قائمة الفحص سليمة":" — راجع البنود المفتوحة والمتاخرة قبل الاعتماد");
-    } else $("stmtResult").textContent=suppliers.length?"اختر موردا وادخل رصيد كشفه لمقارنته بصافي التطبيق المفتوح وبنود التسوية.":"لا توجد مستحقات مفتوحة للمطابقة.";
+        +" — بنود مفتوحة "+rec.openCount+" منها متأخرة المتابعة "+rec.overdueCount+" ومغلقة "+rec.doneCount
+        +(rec.matched&&rec.overdueCount===0?" — قائمة الفحص سليمة":" — راجع البنود المفتوحة والمتأخرة قبل الاعتماد");
+    } else $("stmtResult").textContent=suppliers.length?"اختر موردا وادخل رصيد كشفه لمقارنته بالصافي المسجل في التطبيق المفتوح وبنود التسوية.":"لا توجد مستحقات مفتوحة للمطابقة.";
     renderStatementItems(sel.value,date);
     var run=paymentRun(invoices,date,7);
-    $("runResult").textContent="خطة سداد 7 أيام: "+run.count+" فاتورة بإجمالي "+fmt(run.amount)+(run.items.length?" — "+run.items.map(function(inv){return inv.invoiceNo+" ("+inv.plannedDate+": "+fmt(netDue(inv))+")";}).join("، "):"");
-    if(!snapshots.length){ $("snapshotList").textContent="لا توجد لقطات أعمار محفوظة بعد."; }
+    $("runResult").textContent="خطة سداد 7 أيام: "+run.count+" فاتورة بإجمالي "+fmt(run.amount)+(run.items.length?" — "+run.items.map(function(inv){return inv.invoiceNo+" ("+fmtDate(inv.plannedDate)+": "+fmt(netDue(inv))+")";}).join("، "):"");
+    if(!snapshots.length){ $("snapshotList").textContent="لا توجد نسخ أعمار محفوظة بعد."; }
     else{
       var last=snapshots[snapshots.length-1], prev=snapshots.length>1?snapshots[snapshots.length-2]:null, d=snapshotDelta(last,prev);
-      $("snapshotList").textContent="آخر لقطة "+last.date+": إجمالي "+fmt(last.totalNet)+"، متأخر "+fmt(last.overdueAmount)+"، محجوز "+fmt(last.heldAmount)+", مفتوحة "+last.openCount+(d?(" — التغير عن اللقطة السابقة: إجمالي "+fmt(d.totalNet)+"، متأخر "+fmt(d.overdueAmount)+"، محجوز "+fmt(d.heldAmount)):"")+" ("+snapshots.length+" لقطة محفوظة محلياً)";
+      $("snapshotList").textContent="آخر نسخة أعمار "+fmtDate(last.date)+": إجمالي "+fmt(last.totalNet)+"، متأخر "+fmt(last.overdueAmount)+"، محجوز "+fmt(last.heldAmount)+", مفتوحة "+last.openCount+(d?(" — التغير عن النسخة السابقة: إجمالي "+fmt(d.totalNet)+"، متأخر "+fmt(d.overdueAmount)+"، محجوز "+fmt(d.heldAmount)):"")+" ("+snapshots.length+" نسخة محفوظة محليا)";
     }
   }
 
@@ -1063,33 +1078,33 @@ if(typeof document!=="undefined"){
     $("dupList").innerHTML=risks.length?risks.map(function(r){
       return "<p><span class='"+(r.level==="عالية"?"risk-high":"")+"'>خطر "+esc(r.level)+" ("+r.score+")</span> — "
         +esc(r.aSupplier)+" / "+esc(r.aInvoiceNo)+" مع "+esc(r.bSupplier)+" / "+esc(r.bInvoiceNo)
-        +" — مبلغ معرض "+fmt(r.amountAtRisk)+" — "+esc(r.reasons.join("؛ "))+"</p>";}).join("")
-      :"لا توجد ازواج تكرار محتملة بالفحص الحالي.";
+        +" — المبلغ المعرض للتكرار "+fmt(r.amountAtRisk)+" — "+esc(r.reasons.join("؛ "))+"</p>";}).join("")
+      :"لا توجد فواتير مكررة محتملة في الفحص الحالي.";
   }
   function renderStatementItems(supplier,date){
     var mine=statementItems.filter(function(x){return x.supplier===supplier;});
     $("stmtItemList").innerHTML=mine.length?mine.map(function(x){
-      return "<p>"+esc(STATEMENT_ITEM_LABELS[x.type]||x.type)+" — مبلغ موقع "+fmt(x.amount)
-        +" — مسؤول "+esc(x.owner||"غير محدد")+" — متابعة "+esc(x.dueDate||"بدون تاريخ")
-        +(x.dueDate&&x.dueDate<date&&x.status!=="done"?" (متاخر)":"")
+      return "<p>"+esc(STATEMENT_ITEM_LABELS[x.type]||x.type)+" — مبلغ بالزائد أو الناقص "+fmt(x.amount)
+        +" — مسؤول "+esc(x.owner||"غير محدد")+" — متابعة "+esc(x.dueDate?fmtDate(x.dueDate):"بدون تاريخ")
+        +(x.dueDate&&x.dueDate<date&&x.status!=="done"?" (متأخر)":"")
         +" — "+(x.status==="done"?"مغلق":"مفتوح")+(x.note?" — "+esc(x.note):"")
-        +" <button type='button' class='small secondary' data-stmt-toggle='"+esc(x.id)+"'>"+(x.status==="done"?"اعادة فتح":"اغلاق")+"</button>"
+        +" <button type='button' class='small secondary' data-stmt-toggle='"+esc(x.id)+"'>"+(x.status==="done"?"إعادة فتح":"إغلاق")+"</button>"
         +" <button type='button' class='small danger-btn' data-stmt-del='"+esc(x.id)+"'>حذف</button></p>";}).join("")
       :"لا توجد بنود تسوية لهذا المورد بعد.";
   }
   function renderV4(date){
     var advSel=$("allocAdvance"), curA=advSel.value;
-    advSel.innerHTML=advances.filter(function(a){return advanceUnallocated(a)>0;}).map(function(a){return "<option value='"+esc(a.id)+"'>"+esc(a.supplier)+" — "+esc(a.date)+" — غير مخصص "+fmt(advanceUnallocated(a))+"</option>";}).join("");
+    advSel.innerHTML=advances.filter(function(a){return advanceUnallocated(a)>0;}).map(function(a){return "<option value='"+esc(a.id)+"'>"+esc(a.supplier)+" — "+esc(fmtDate(a.date))+" — غير مخصص "+fmt(advanceUnallocated(a))+"</option>";}).join("");
     if(curA)advSel.value=curA;
     var invSel=$("allocInvoice"), curI=invSel.value, adv=advances.find(function(a){return a.id===advSel.value;});
-    invSel.innerHTML=(adv?eligibleInvoices(invoices,adv.supplier):[]).map(function(i){return "<option value='"+esc(i.id)+"'>"+esc(i.invoiceNo)+" — صافي "+fmt(netDue(i))+" — استحقاق "+esc(i.dueDate)+"</option>";}).join("");
+    invSel.innerHTML=(adv?eligibleInvoices(invoices,adv.supplier):[]).map(function(i){return "<option value='"+esc(i.id)+"'>"+esc(i.invoiceNo)+" — صافي "+fmt(netDue(i))+" — استحقاق "+esc(fmtDate(i.dueDate))+"</option>";}).join("");
     if(curI)invSel.value=curI;
-    $("advanceList").innerHTML=advances.length?advances.map(function(a){return "<p><strong>"+esc(a.supplier)+"</strong> · "+esc(a.date)+" · دفعة "+fmt(a.amount)+" · مخصص "+fmt(a.allocated||0)+" · <strong>غير مخصص "+fmt(advanceUnallocated(a))+"</strong> · "+esc(a.method||"")+" "+esc(a.reference||"")+"</p>";}).join(""):"لا توجد دفعات مقدمة مسجلة.";
+    $("advanceList").innerHTML=advances.length?advances.map(function(a){return "<p><strong>"+esc(a.supplier)+"</strong> · "+esc(fmtDate(a.date))+" · دفعة "+fmt(a.amount)+" · مخصص "+fmt(a.allocated||0)+" · <strong>غير مخصص "+fmt(advanceUnallocated(a))+"</strong> · "+esc(a.method||"")+" "+esc(a.reference||"")+"</p>";}).join(""):"لا توجد دفعات مقدمة مسجلة.";
     var labels={draft:"بانتظار الاعتماد",approved:"معتمد جاهز للتنفيذ",rejected:"مرفوض",paid:"منفذ"};
     $("proposalList").innerHTML=proposals.length?proposals.map(function(pr){
       var plan=planAllocation(invoices,pr.supplier,(Number(pr.amount)||0)+(Number(pr.discount)||0));
       var detail=pr.status==="paid"&&pr.lines?pr.lines.map(function(l){return l.invoiceNo+": نقد "+fmt(l.cash)+(l.discount?" + خصم "+fmt(l.discount):"");}).join("، "):plan.lines.map(function(l){return l.invoiceNo+": "+fmt(l.amount);}).join("، ");
-      return "<p><strong>"+esc(pr.supplier)+"</strong> · "+esc(pr.date)+" · نقد "+fmt(pr.amount)+(Number(pr.discount)?" + خصم "+fmt(pr.discount):"")+" · "+esc(labels[pr.status]||pr.status)+" · معد "+esc(pr.preparedBy)+(pr.approvedBy?" · معتمد "+esc(pr.approvedBy):"")+(pr.rejectReason?" · سبب الرفض "+esc(pr.rejectReason):"")+"<br><span class='muted'>"+esc(detail||"لا توزيع متاح")+"</span> "
+      return "<p><strong>"+esc(pr.supplier)+"</strong> · "+esc(fmtDate(pr.date))+" · نقد "+fmt(pr.amount)+(Number(pr.discount)?" + خصم "+fmt(pr.discount):"")+" · "+esc(labels[pr.status]||pr.status)+" · معد "+esc(pr.preparedBy)+(pr.approvedBy?" · معتمد "+esc(pr.approvedBy):"")+(pr.rejectReason?" · سبب الرفض "+esc(pr.rejectReason):"")+"<br><span class='muted'>"+esc(detail||"لا توزيع متاح")+"</span> "
       +(pr.status==="draft"?"<button type='button' class='small secondary' data-approve='"+esc(pr.id)+"'>اعتماد</button> <button type='button' class='small danger-btn' data-reject='"+esc(pr.id)+"'>رفض</button>":"")
       +(pr.status==="approved"?"<button type='button' class='small' data-execute='"+esc(pr.id)+"'>تنفيذ السداد</button>":"")+"</p>";
     }).join(""):"لا توجد مقترحات دفع.";
@@ -1199,7 +1214,7 @@ if(typeof document!=="undefined"){
   $("exportExcelBtn").addEventListener("click",function(){
     downloadBlob(new Blob(["\uFEFF"+buildExcelXml(invoices,asOf(),advances,proposals,statementItems)],
       {type:"application/vnd.ms-excel;charset=utf-8"}),"supplier-payables-"+asOf()+".xls");
-    setMsg("تم تصدير تقرير Excel منسق (ملخص/فواتير/موردون/شرائح أعمار).");
+    setMsg("تم تصدير تقرير Excel منسق (ملخص/فواتير/موردون/فئات تأخير).");
   });
   $("backupBtn").addEventListener("click",function(){
     downloadBlob(new Blob([JSON.stringify(makeBackup(invoices,snapshots,advances,proposals,allocations,statementItems),null,2)],
@@ -1216,7 +1231,7 @@ if(typeof document!=="undefined"){
       if(!window.confirm("استعادة نسخة احتياطية فيها "+v.invoices.length+" فاتورة واستبدال البيانات الحالية؟")) return;
       invoices=v.invoices; snapshots=v.snapshots; advances=v.advances||[]; proposals=v.proposals||[]; allocations=v.allocations||[]; statementItems=v.statementItems||[]; save(); saveSnapshots(); resetForm(); render();
       setMsg("تمت استعادة النسخة الاحتياطية: "+invoices.length+" فاتورة.");
-    }).catch(function(){ setMsg("تعذّرت قراءة ملف النسخة الاحتياطية."); });
+    }).catch(function(){ setMsg("تعذرت قراءة ملف النسخة الاحتياطية."); });
   });
   $("guideBtn").addEventListener("click",function(){
     var panel=$("guidePanel"), open=panel.hidden;
@@ -1225,18 +1240,30 @@ if(typeof document!=="undefined"){
   });
   /* --- import Excel/CSV with preview + numbered errors --- */
   var pendingImport=null;
-  function rowsFromSpreadsheetML(text){
-    var doc=new DOMParser().parseFromString(text,"text/xml"), rows=[];
-    doc.querySelectorAll("Row").forEach(function(r){
-      var cells=[];
-      r.querySelectorAll("Cell").forEach(function(c){
-        var idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
-        if(idx) while(cells.length<Number(idx)-1) cells.push("");
-        var d=c.querySelector("Data"); cells.push(d?d.textContent:"");
+  function sheetsFromSpreadsheetML(text){
+    var doc=new DOMParser().parseFromString(text,"text/xml"), sheets=[];
+    doc.querySelectorAll("Worksheet").forEach(function(ws){
+      var rows=[];
+      ws.querySelectorAll("Row").forEach(function(r){
+        var cells=[];
+        r.querySelectorAll("Cell").forEach(function(c){
+          var idx=c.getAttribute("ss:Index")||c.getAttribute("Index");
+          if(idx) while(cells.length<Number(idx)-1) cells.push("");
+          var d=c.querySelector("Data"); cells.push(d?d.textContent:"");
+        });
+        if(cells.some(function(c){return String(c).trim()!=="";})) rows.push(cells);
       });
-      if(cells.some(function(c){return String(c).trim()!=="";})) rows.push(cells);
+      if(rows.length) sheets.push(rows);
     });
-    return rows;
+    return sheets.length?sheets:[[]];
+  }
+  function bestImport(sheetsRows){
+    var best=null;
+    (sheetsRows||[]).forEach(function(rows){
+      var res=rowsToInvoices(rows);
+      if(!best||res.invoices.length>best.invoices.length) best=res;
+    });
+    return best||{invoices:[],errors:["الملف فارغ."]};
   }
   function unzipEntries(buf){
     var dv=new DataView(buf), u8=new Uint8Array(buf), entries={}, eocd=-1;
@@ -1268,8 +1295,7 @@ if(typeof document!=="undefined"){
     var entries=unzipEntries(buf);
     var names=Object.keys(entries).filter(function(k){return /^xl\/worksheets\/sheet\d+\.xml$/.test(k);}).sort();
     if(!names.length) throw new Error("ملف xlsx لا يحتوي ورقة عمل.");
-    /* prefer the invoices sheet (2nd in our export) when present */
-    var sheetName=names.length>1?names[1]:names[0];
+    var sheetNames=names;
     var sharedP=entries["xl/sharedStrings.xml"]
       ? inflateEntry(entries["xl/sharedStrings.xml"]).then(function(b){
           var doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml");
@@ -1278,6 +1304,7 @@ if(typeof document!=="undefined"){
         })
       : Promise.resolve([]);
     return sharedP.then(function(shared){
+      return Promise.all(sheetNames.map(function(sheetName){
       return inflateEntry(entries[sheetName]).then(function(b){
         var doc=new DOMParser().parseFromString(new TextDecoder().decode(b),"text/xml"), rows=[];
         doc.querySelectorAll("row").forEach(function(r){
@@ -1296,6 +1323,7 @@ if(typeof document!=="undefined"){
         });
         return rows;
       });
+      }));
     });
   }
   function showImportPreview(result,fileName){
@@ -1306,9 +1334,9 @@ if(typeof document!=="undefined"){
       +(errs.length?'<div class="rule"><strong>الأخطاء المرقمة (هذه الصفوف ستُتخطى):</strong><ol>'
         +errs.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ol></div>":"")
       +(first.length?'<div class="table-wrap"><table><thead><tr><th>المورد</th><th>رقم الفاتورة</th><th>الاستحقاق</th><th>المبلغ</th><th>الصافي</th></tr></thead><tbody>'
-        +first.map(function(i){return "<tr><td>"+esc(i.supplier)+"</td><td>"+esc(i.invoiceNo)+"</td><td class='num'>"+esc(i.dueDate)+"</td><td class='num'>"+fmt(i.amount)+"</td><td class='num'>"+fmt(netDue(i))+"</td></tr>";}).join("")
+        +first.map(function(i){return "<tr><td>"+esc(i.supplier)+"</td><td>"+esc(i.invoiceNo)+"</td><td class='num'>"+esc(fmtDate(i.dueDate))+"</td><td class='num'>"+fmt(i.amount)+"</td><td class='num'>"+fmt(netDue(i))+"</td></tr>";}).join("")
         +"</tbody></table></div>":"")
-      +'<p class="muted">التطبيق سيستبدل الفواتير الحالية بالصالحة أعلاه. نزّل نسخة JSON أولًا إن احتجت الرجوع.</p>'
+      +'<p class="muted">التطبيق سيستبدل الفواتير الحالية بالصالحة أعلاه. نزل نسخة JSON أولا إن احتجت الرجوع.</p>'
       +'<div class="form-actions"><button type="button" id="importApplyBtn"'+(result.invoices.length?"":" disabled")+'>تطبيق الاستيراد</button>'
       +'<button type="button" class="secondary" id="importCancelBtn">إلغاء</button></div></section>';
     $("importPreview").scrollIntoView({behavior:"smooth"});
@@ -1324,22 +1352,22 @@ if(typeof document!=="undefined"){
   $("importFile").addEventListener("change",function(e){
     var file=e.target.files&&e.target.files[0]; e.target.value=""; if(!file) return;
     var name=file.name.toLowerCase();
-    function fail(err){ setMsg("فشل قراءة الملف: "+err.message); }
+    function fail(err){ setMsg("لم تتم قراءة الملف: "+err.message+" تأكد أن الملف Excel أو CSV وأن فيه عمود المورد وعمود المبلغ."); }
     if(name.endsWith(".xlsx")){
-      file.arrayBuffer().then(rowsFromXlsx).then(function(rows){
-        showImportPreview(rowsToInvoices(rows),file.name); }).catch(fail);
+      file.arrayBuffer().then(rowsFromXlsx).then(function(sheets){
+        showImportPreview(bestImport(sheets),file.name); }).catch(fail);
     } else {
       file.text().then(function(text){
-        var rows=/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text)
-          ? rowsFromSpreadsheetML(text) : parseCsv(text);
-        showImportPreview(rowsToInvoices(rows),file.name);
+        var sheets=/<Workbook|urn:schemas-microsoft-com:office:spreadsheet/.test(text)
+          ? sheetsFromSpreadsheetML(text) : [parseCsv(text)];
+        showImportPreview(bestImport(sheets),file.name);
       }).catch(fail);
     }
   });
 
   $("advAddBtn").addEventListener("click",function(){
     var a={id:"adv-"+Date.now(),supplier:$("advSupplier").value.trim(),date:$("advDate").value,amount:Number($("advAmount").value)||0,allocated:0,method:$("advMethod").value,reference:$("advRef").value.trim()};
-    if(!a.supplier||!a.date||!(a.amount>0)){setMsg("الدفعة المقدمة تحتاج موردا وتاريخا ومبلغا اكبر من صفر.");return;}
+    if(!a.supplier||!a.date||!(a.amount>0)){setMsg("الدفعة المقدمة تحتاج موردا وتاريخا ومبلغا أكبر من صفر.");return;}
     advances.push(a); save(); render(); setMsg("تم تسجيل دفعة مقدمة غير مخصصة للمورد "+a.supplier+".");
   });
   $("allocAdvance").addEventListener("change",render);
@@ -1353,12 +1381,12 @@ if(typeof document!=="undefined"){
     var a=advances.find(function(x){return x.id===$("allocAdvance").value;}); if(!a){setMsg("اختر دفعة مقدمة بها رصيد.");return;}
     var plan=planAllocation(invoices,a.supplier,advanceUnallocated(a)), done=0;
     plan.lines.forEach(function(l){var r=applyAdvanceAllocation(invoices,a,l.invoiceId,l.amount,asOf()); if(r.ok){allocations.push(r.allocation);done+=l.amount;}});
-    save(); render(); setMsg(done?"تم التخصيص التلقائي على الاقدم بمبلغ "+fmt(done)+" والباقي غير مخصص "+fmt(advanceUnallocated(a))+"." :"لا فواتير مؤهلة للتخصيص.");
+    save(); render(); setMsg(done?"تم التخصيص التلقائي على الأقدم بمبلغ "+fmt(done)+" والباقي غير مخصص "+fmt(advanceUnallocated(a))+"." :"لا فواتير مؤهلة للتخصيص.");
   });
   $("propAddBtn").addEventListener("click",function(){
     var pr={id:"prop-"+Date.now(),supplier:$("propSupplier").value.trim(),date:$("propDate").value,amount:Number($("propAmount").value)||0,discount:Number($("propDiscount").value)||0,method:$("propMethod").value,reference:$("propRef").value.trim(),preparedBy:$("propBy").value.trim(),approvedBy:"",status:"draft",lines:[]};
-    var errs=validateProposal(invoices,pr); if(errs.length){setMsg("لم يبن المقترح: "+errs.join("؛ "));return;}
-    proposals.push(pr); save(); render(); setMsg("تم بناء مقترح الدفعة وبانتظار اعتماد شخص مختلف عن المعد.");
+    var errs=validateProposal(invoices,pr); if(errs.length){setMsg("لم يتم إنشاء مقترح الدفعة: "+errs.join("؛ "));return;}
+    proposals.push(pr); save(); render(); setMsg("تم تجهيز مقترح الدفعة وبانتظار اعتماد شخص مختلف عن المعد.");
   });
   $("proposalList").addEventListener("click",function(e){
     var id=e.target.getAttribute&& (e.target.getAttribute("data-approve")||e.target.getAttribute("data-reject")||e.target.getAttribute("data-execute"));
@@ -1371,12 +1399,12 @@ if(typeof document!=="undefined"){
   });
   $("printBtn").addEventListener("click",function(){ window.print(); });
   $("restoreBtn").addEventListener("click",function(){
-    if(!window.confirm("تحميل بيانات SAMPLE التجريبية المُعلَّمة واستبدال البيانات الحالية؟ نزّل نسخة JSON أولًا إن احتجتها.")) return;
+    if(!window.confirm("تحميل بيانات SAMPLE التجريبية المُعلَمة واستبدال البيانات الحالية؟ نزل نسخة JSON أولا إن احتجتها.")) return;
     invoices=sampleInvoices(new Date()); advances=sampleAdvances(new Date()); proposals=sampleProposals(new Date()); allocations=[]; statementItems=[]; save(); resetForm(); render();
     setMsg("تم تحميل بيانات SAMPLE التجريبية (تواريخ نسبية لليوم). امسحها قبل إدخال بياناتك الفعلية.");
   });
   $("clearBtn").addEventListener("click",function(){
-    if(!window.confirm("مسح كل الفواتير والدفعات والمقترحات ولقطات الأعمار نهائيًا من هذا المتصفح؟ نزّل نسخة JSON أولًا إن احتجتها.")) return;
+    if(!window.confirm("مسح كل الفواتير والدفعات والمقترحات ونسخ أعمار المستحقات نهائيا من هذا المتصفح؟ نزل نسخة JSON أولا إن احتجتها.")) return;
     var typed=window.prompt("للتأكيد النهائي اكتب: مسح");
     if(typed===null||typed.trim()!=="مسح"){ setMsg("تم إلغاء المسح — لم يُحذف شيء."); return; }
     invoices=[]; snapshots=[]; advances=[]; proposals=[]; allocations=[]; statementItems=[]; save(); saveSnapshots(); resetForm(); render();
@@ -1390,8 +1418,8 @@ if(typeof document!=="undefined"){
       amount:Number($("stmtItemAmount").value),owner:$("stmtItemOwner").value.trim(),
       dueDate:$("stmtItemDue").value,status:"open",note:$("stmtItemNote").value.trim()};
     var errs=validateStatementItem(item);
-    if(errs.length){ setMsg("لم يضاف بند التسوية: "+errs.join("؛ ")); return; }
-    statementItems.push(item); save(); render(); setMsg("تمت اضافة بند تسوية كشف "+supplier+".");
+    if(errs.length){ setMsg("لم تتم إضافة بند التسوية: "+errs.join("؛ ")); return; }
+    statementItems.push(item); save(); render(); setMsg("تمت إضافة بند تسوية كشف "+supplier+".");
   });
   $("stmtItemList").addEventListener("click",function(e){
     var toggle=e.target.getAttribute&&e.target.getAttribute("data-stmt-toggle");
@@ -1403,7 +1431,7 @@ if(typeof document!=="undefined"){
   $("snapshotBtn").addEventListener("click",function(){
     var snap=agingSnapshot(invoices,asOf());
     snapshots=snapshots.filter(function(x){return x.date!==snap.date;}); snapshots.push(snap); saveSnapshots(); render();
-    setMsg("تم حفظ لقطة أعمار "+snap.date+" محلياً.");
+    setMsg("تم حفظ نسخة أعمار المستحقات "+fmtDate(snap.date)+" محليا.");
   });
   $("asOf").value=toISODate(new Date()); $("advDate").value=toISODate(new Date()); $("propDate").value=toISODate(new Date());
   try{ applyTheme(localStorage.getItem(THEME_KEY)==="dark"?"dark":"light"); }catch(e){ applyTheme("light"); }
