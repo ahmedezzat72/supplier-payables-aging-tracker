@@ -48,7 +48,7 @@ def main() -> int:
                    "snapshotBtn", "paymentRun", "statementReconciliation", "agingSnapshot",
                    "exportExcelBtn", "backupBtn", "restoreJsonBtn", "guideBtn", "guidePanel",
                    "importPreview", "printReport", "rowsToInvoices", "validateBackup",
-                   "buildExcelXml", "الإصدار 4", "kpiAdv", "kpiDisc", "kpiProp", "allocAutoBtn", "propAddBtn", "applyAdvanceAllocation", "executeProposal", "يبدأ فارغًا", "اكتب: مسح",
+                   "buildExcelXml", "الاصدار 5", "kpiMatch", "kpiDup", "themeBtn", "threeWayMatch", "duplicateRisks", "adjustedStatement", "stmtItemAddBtn", "fPoRef", "fReceiptRef", "dupList", "المطابقة الثلاثية", "kpiAdv", "kpiDisc", "kpiProp", "allocAutoBtn", "propAddBtn", "applyAdvanceAllocation", "executeProposal", "يبدأ فارغًا", "اكتب: مسح",
                    "localStorage", "@media print", "overflow-x:auto", "SAMPLE"):
         check(f"html contains: {marker}", marker in html)
 
@@ -69,7 +69,9 @@ def main() -> int:
     check("csv headers", rows and list(rows[0].keys()) == [
         "supplier", "invoice_no", "invoice_date", "due_date", "amount",
         "paid_amount", "withholding_rate_percent", "notes",
-        "hold_reason", "planned_date", "discount_rate_percent", "discount_date", "discount_taken"])
+        "hold_reason", "planned_date", "discount_rate_percent", "discount_date", "discount_taken",
+        "po_ref", "receipt_ref", "ordered_qty", "received_qty", "invoiced_qty",
+        "po_unit_price", "invoice_unit_price"])
     check("csv has 9 SAMPLE rows", len(rows) == 9 and
           all("SAMPLE" in r["notes"] for r in rows))
 
@@ -127,7 +129,8 @@ const seed = m.sampleInvoices(new Date(2026, 11, 26));
 assert.strictEqual(seed.length, 9);
 const k = m.computeKpis(seed, asOf);
 assert.deepStrictEqual(k, {totalNet:296969, overdueAmount:182090, dueNext7:82110, openCount:8,
-  heldAmount:106540, heldCount:3, paymentRun7:146260, paymentRunCount:3});
+  heldAmount:106540, heldCount:3, paymentRun7:146260, paymentRunCount:3,
+  matchReviewAmount:32769, matchReviewCount:1, duplicateRiskCount:0, duplicateRiskAmount:0});
 assert.strictEqual(m.isHeld(seed[1]), true); assert.strictEqual(m.isHeld(seed[0]), false);
 assert.deepStrictEqual(m.heldTotals(seed), {amount:106540, count:3});
 const run=m.paymentRun(seed, asOf, 7);
@@ -211,6 +214,72 @@ const restored4=m.validateBackup(JSON.parse(JSON.stringify(backup4)));
 assert.strictEqual(restored4.ok,true); assert.strictEqual(restored4.advances.length,1); assert.strictEqual(restored4.proposals.length,1);
 const xml4=m.buildExcelXml(seed,asOf,[adv],[prop3]);
 assert.ok(xml4.includes('ss:Name="دفعات واعتماد"'));
+
+// v5 three-way match
+assert.strictEqual(m.threeWayMatch({amount:1000,paid:0,withholdingRate:0}).status,"غير مفحوصة");
+assert.strictEqual(m.threeWayMatch(seed[0]).status,"مطابقة");
+assert.strictEqual(m.threeWayMatch(seed[6]).status,"محتاجة مراجعة");
+assert.strictEqual(m.threeWayMatch(seed[6]).qtyVariance,10);
+const priceInv={supplier:"S",invoiceNo:"P1",invoiceDate:"2026-12-01",dueDate:"2026-12-31",amount:10200,paid:0,withholdingRate:0,poRef:"PO1",receiptRef:"GR1",orderedQty:100,receivedQty:100,invoicedQty:100,poUnitPrice:100,invoiceUnitPrice:102};
+assert.strictEqual(m.threeWayMatch(priceInv).status,"محتاجة مراجعة"); // 2% > 1% tolerance
+assert.strictEqual(m.threeWayMatch(priceInv,3).status,"مطابقة");
+assert.strictEqual(m.threeWayMatch(priceInv).priceVarianceAmount,200);
+assert.strictEqual(m.threeWayMatch({...priceInv,invoiceUnitPrice:100.5}).status,"مطابقة"); // 0.5% within
+assert.strictEqual(m.threeWayMatch({...priceInv,invoiceUnitPrice:100,receiptRef:""}).status,"محتاجة مراجعة");
+assert.ok(m.validateInvoice({...priceInv,receivedQty:-1},[],null).length>0);
+// match review blocks payment run + allocation + proposal execution path
+const blockedSeed=JSON.parse(JSON.stringify(seed));
+blockedSeed[0].invoicedQty=120; // SMP-1001 now invoiced > received
+const brun=m.paymentRun(blockedSeed,asOf,7);
+assert.deepStrictEqual(brun.items.map(x=>x.invoiceNo),["SMP-1005","SMP-1006"]);
+assert.ok(!m.eligibleInvoices(blockedSeed,blockedSeed[0].supplier).some(x=>x.invoiceNo==="SMP-1001"));
+assert.strictEqual(m.applyAdvanceAllocation(blockedSeed,JSON.parse(JSON.stringify(adv)),"s1",100,asOf).ok,false);
+assert.strictEqual(m.planAllocation(blockedSeed,blockedSeed[0].supplier,1000).lines[0].invoiceNo,"SMP-1005");
+// v5 duplicate risks
+assert.strictEqual(m.normalizeInvoiceNo("INV-00123"),"123");
+assert.strictEqual(m.normalizeInvoiceNo(" inv / 0123 "),"123");
+assert.strictEqual(m.normalizeInvoiceNo("SMP-1001"),"SMP1001");
+assert.strictEqual(m.normalizeInvoiceNo("000"),"0");
+const dupInvs=[
+ {id:"d1",supplier:"مورد أ",invoiceNo:"INV-00100",invoiceDate:"2026-12-01",dueDate:"2026-12-31",amount:5000,paid:0,withholdingRate:0},
+ {id:"d2",supplier:"مورد أ",invoiceNo:"100",invoiceDate:"2026-12-03",dueDate:"2027-01-02",amount:5000,paid:0,withholdingRate:0},
+ {id:"d3",supplier:"مورد أ",invoiceNo:"200",invoiceDate:"2026-12-10",dueDate:"2027-01-09",amount:7000,paid:0,withholdingRate:0},
+ {id:"d4",supplier:"مورد أ",invoiceNo:"201",invoiceDate:"2026-12-20",dueDate:"2027-01-19",amount:7000,paid:0,withholdingRate:0},
+ {id:"d5",supplier:"مورد ب",invoiceNo:"INV-200",invoiceDate:"2026-12-10",dueDate:"2027-01-09",amount:7000,paid:0,withholdingRate:0}];
+const risks=m.duplicateRisks(dupInvs);
+assert.ok(risks.some(r=>r.level==="عالية"&&r.score===90));
+assert.ok(risks.some(r=>r.level==="مراجعة"&&r.score===60));
+assert.ok(risks.some(r=>r.level==="منخفضة"&&r.score===40));
+assert.strictEqual(m.duplicateSummary(seed).count,0);
+// v5 statement items / adjusted statement
+const stmtItems=[{id:"st1",supplier:seed[0].supplier,cutoffDate:asOf,type:"payment_not_shown",amount:-5000,owner:"مسؤول",dueDate:"2026-12-20",status:"open",note:""},
+ {id:"st2",supplier:seed[0].supplier,cutoffDate:asOf,type:"timing",amount:9999,owner:"مسؤول",dueDate:"2027-01-10",status:"done",note:""}];
+const adj=m.adjustedStatement(seed,seed[0].supplier,132510,stmtItems,asOf);
+assert.strictEqual(adj.appNet,127510); assert.strictEqual(adj.openItemsTotal,-5000);
+assert.strictEqual(adj.adjustedBalance,127510); assert.strictEqual(adj.difference,0);
+assert.strictEqual(adj.matched,true); assert.strictEqual(adj.openCount,1);
+assert.strictEqual(adj.doneCount,1); assert.strictEqual(adj.overdueCount,1);
+assert.ok(m.validateStatementItem({supplier:"X",type:"bad",amount:0}).length>=2);
+// v5 backup v5 + v4 acceptance, import new fields
+const backup5=m.makeBackup(seed,[snap],[adv],[prop3],[],stmtItems);
+assert.strictEqual(backup5.version,5);
+const restored5=m.validateBackup(JSON.parse(JSON.stringify(backup5)));
+assert.strictEqual(restored5.ok,true); assert.strictEqual(restored5.statementItems.length,2);
+assert.strictEqual(restored5.invoices[0].poRef,"PO-SAMPLE-1");
+const backupV4=JSON.parse(JSON.stringify(backup5)); backupV4.version=4; delete backupV4.statementItems;
+backupV4.invoices.forEach(i=>{delete i.poRef;delete i.receiptRef;delete i.orderedQty;delete i.receivedQty;delete i.invoicedQty;delete i.poUnitPrice;delete i.invoiceUnitPrice;});
+const restoredV4=m.validateBackup(backupV4);
+assert.strictEqual(restoredV4.ok,true); assert.strictEqual(restoredV4.statementItems.length,0);
+assert.strictEqual(m.threeWayMatch(restoredV4.invoices[0]).status,"غير مفحوصة");
+const imp=m.csvToInvoicesV3("المورد,رقم الفاتورة,تاريخ الفاتورة,تاريخ الاستحقاق,المبلغ,رقم امر الشراء,رقم اذن الاستلام,الكمية المطلوبة,الكمية المستلمة,الكمية المفوترة,سعر وحدة امر الشراء,سعر وحدة الفاتورة\nمورد ج,C-1,2026-12-01,2026-12-31,10000,PO-9,GR-9,10,10,10,1000,1000\n");
+assert.strictEqual(imp.invoices.length,1);
+assert.strictEqual(imp.invoices[0].poRef,"PO-9"); assert.strictEqual(imp.invoices[0].receivedQty,10);
+assert.strictEqual(m.threeWayMatch(imp.invoices[0]).status,"مطابقة");
+const csv5=m.invoicesToCsv(seed);
+assert.ok(csv5.split("\n")[0].includes("po_ref")&&csv5.includes("PO-SAMPLE-1"));
+assert.strictEqual(m.csvToInvoices(csv5)[6].invoicedQty,50);
+const xml5=m.buildExcelXml(seed,asOf,[adv],[prop3],stmtItems);
+assert.ok(xml5.includes('ss:Name="مطابقة ثلاثية"')&&xml5.includes('ss:Name="مخاطر التكرار"')&&xml5.includes('ss:Name="بنود تسوية الكشف"'));
 console.log("JS logic assertions passed");
 """, encoding="utf-8")
             proc = subprocess.run([node, str(runner), str(app_js)],
@@ -237,7 +306,7 @@ console.log("JS logic assertions passed");
             if out.is_file():
                 wb = load_workbook(out)
                 check("workbook sheets", wb.sheetnames ==
-                      ["Home", "لوحة المؤشرات", "إدخال", "دفعات واعتماد", "تقرير", "فحوصات", "شرح"],
+                      ["Home", "لوحة المؤشرات", "إدخال", "دفعات واعتماد", "مخاطر التكرار", "تسوية الكشف", "تقرير", "فحوصات", "شرح"],
                       str(wb.sheetnames))
                 inp, rep, chk, dash = (wb["إدخال"], wb["تقرير"],
                                        wb["فحوصات"], wb["لوحة المؤشرات"])
@@ -268,9 +337,19 @@ console.log("JS logic assertions passed");
                 check("dashboard KPI links + charts",
                       str(dash["A5"].value).startswith("=")
                       and len(dash._charts) >= 2)
+                check("v5 match columns + status formula",
+                      inp["V3"].value == "رقم امر الشراء"
+                      and inp["AC3"].value == "المطابقة الثلاثية"
+                      and "محتاجة مراجعة" in str(inp["AC4"].value)
+                      and inp["V4"].value == "PO-SAMPLE-1"
+                      and "AC4" in str(inp["Q4"].value))
+                check("v5 dup + statement sheets",
+                      "COUNTIFS" in str(wb["مخاطر التكرار"]["D7"].value)
+                      and "SUMIFS" in str(wb["تسوية الكشف"]["B4"].value)
+                      and str(wb["تسوية الكشف"]["B7"].value) == "=B6-B4")
                 check("checks are zero-difference formulas",
                       all(str(chk.cell(row=r, column=3).value).startswith("=IF(ABS")
-                          for r in range(3, 13)))
+                          for r in range(3, 16)))
 
     print()
     if FAILURES:
