@@ -49,7 +49,7 @@ SAMPLE = [
     ("شركة النور للتوريدات (SAMPLE)", "SMP-1005", -27, 3, 64000, 0, 0.01, "SAMPLE — تستحق خلال 3 أيام، مبلغ كبير", "بدون حجز", 3),
     ("مؤسسة الأفق للمواد (SAMPLE)", "SMP-1006", -24, 6, 18750, 0, 0.00, "SAMPLE — تستحق خلال 6 أيام", "بدون حجز", 6),
     ("شركة الريان للتغليف (SAMPLE)", "SMP-1007", -10, 20, 33100, 0, 0.01, "SAMPLE — غير مستحقة بعد", "بدون حجز", None),
-    ("مكتب السلام للخدمات (SAMPLE)", "SMP-1008", -40, -10, 20000, 19000, 0.05, "SAMPLE — مسددة كلياً بعد الاستقطاع", "بدون حجز", None),
+    ("مكتب السلام للخدمات (SAMPLE)", "SMP-1008", -40, -10, 20000, 19000, 0.05, "SAMPLE — مسددة كليا بعد الاستقطاع", "بدون حجز", None),
     ("شركة البيان للتوريدات (SAMPLE)", "SMP-1009", -130, -100, 54000, 10000, 0.01, "SAMPLE — متأخرة أكثر من 90", "بانتظار اعتماد", None),
 ]
 
@@ -129,7 +129,7 @@ def build(output: Path) -> Path:
         ("فئات التأخير", "غير مستحقة بعد / 1–30 / 31–60 / 61–90 / أكثر من 90 يوم تأخير (للفواتير المفتوحة فقط)."),
         ("أولوية السداد", "عاجلة: متأخرة أكثر من 30 يوما، أو تستحق خلال 3 أيام وصافيها 50,000 أو أكثر. متوسطة: متأخرة 1–30 يوما أو تستحق خلال 7 أيام. عادية: ما عدا ذلك."),
         ("لوحة المؤشرات", "شيت «لوحة المؤشرات» يعرض KPIs ورسم فئات التأخير، ويتحدث تلقائيا من شيت الإدخال."),
-        ("التقرير والفحوصات", "شيت «تقرير» للملخصات، وشيت «فحوصات» يجب أن تكون كل فروقه صفراً."),
+        ("التقرير والفحوصات", "شيت «تقرير» للملخصات، وشيت «فحوصات» يجب أن تكون كل فروقه صفرا."),
         ("عن المشروع", "مشروع محفظة/تعلم — أحمد عزت أحمد (Ahmed Ezzat Ahmed)، محاسب: تقارير مالية وP&L وتسوية إيرادات، Microsoft 365 Excel."),
     ]
     r = 3
@@ -151,7 +151,7 @@ def build(output: Path) -> Path:
     inp = wb.create_sheet("إدخال")
     setup_sheet(inp)
     style_title(inp, "A1:AF1", "إدخال فواتير الموردين — SAMPLE (الأصفر إدخال، الأزرق معادلات)")
-    inp["A2"] = "حتى تاريخ (As-of):"
+    inp["A2"] = "حتى تاريخ (تاريخ الحساب):"
     inp["A2"].font = BOLD_FONT
     inp["B2"] = today
     inp["B2"].number_format = DATE_FMT
@@ -181,8 +181,8 @@ def build(output: Path) -> Path:
                  f'IF(J{row}<=30,"1-30",IF(J{row}<=60,"31-60",IF(J{row}<=90,"61-90","90+"))))))'),
             12: (f'=IF(A{row}="","",IF(I{row}<=0,"—",IF(OR(J{row}>30,AND(J{row}>=-3,J{row}<=0,I{row}>=50000)),'
                  f'"عاجلة",IF(OR(AND(J{row}>=1,J{row}<=30),AND(J{row}>=-7,J{row}<=0)),"متوسطة","عادية"))))'),
-            13: (f'=IF(A{row}="","",IF(I{row}<=0,"مسددة كلياً",IF(J{row}>0,"متأخرة",'
-                 f'IF(F{row}>0,"مسددة جزئياً",IF(J{row}>=-7,"مستحقة قريباً","مفتوحة")))))'),
+            13: (f'=IF(A{row}="","",IF(I{row}<=0,"مسددة كليا",IF(J{row}>0,"متأخرة",'
+                 f'IF(F{row}>0,"مسددة جزئيا",IF(J{row}>=-7,"مستحقة قريبا","مفتوحة")))))'),
             17: (f'=IF(A{row}="","",IF(AND(I{row}>0,OR(O{row}="",O{row}="بدون حجز"),AC{row}<>"تحتاج مراجعة",'
                  f'P{row}<>"",P{row}>=$B$2,P{row}<=$B$2+7),I{row},0))'),
             21: (f'=IF(A{row}="","",IF(AND(I{row}>0,R{row}>0,S{row}<>"",S{row}>=$B$2,OR(O{row}="",O{row}="بدون حجز")),ROUND(I{row}*R{row},2),0))'),
@@ -235,7 +235,7 @@ def build(output: Path) -> Path:
     inp.sheet_properties.pageSetUpPr.fitToPage = True
     dv_amount = DataValidation(type="decimal", operator="greaterThanOrEqual", formula1="0",
                                allow_blank=True, showErrorMessage=True,
-                               errorTitle="قيمة غير صالحة", error="أدخل مبلغاً صفراً أو أكبر.")
+                               errorTitle="قيمة غير صالحة", error="أدخل مبلغا صفرا أو أكبر.")
     inp.add_data_validation(dv_amount)
     dv_amount.add(f"E{FIRST_ROW}:F{LAST_ROW}")
     dv_amount.add(f"X{FIRST_ROW}:AB{LAST_ROW}")
@@ -452,11 +452,11 @@ def build(output: Path) -> Path:
     dup = wb.create_sheet("مخاطر التكرار")
     setup_sheet(dup)
     style_title(dup, "A1:H1", "مخاطر تكرار الفواتير — فحص تنبيهي SAMPLE")
-    dup["A2"] = "لا حذف ولا حظر تلقائي. العلم يعني راجع اصل الفاتورة قبل السداد."
+    dup["A2"] = "لا حذف ولا حظر تلقائي. العلم يعني راجع أصل الفاتورة قبل السداد."
     dup["A2"].font = Font(name="Calibri", size=10, italic=True, color="64706A")
     dup.merge_cells("A2:H2")
-    dup["A3"] = "مبلغ الفواتير المعلمة (مفتوحة)"; dup["A3"].font = BOLD_FONT
-    dup["A4"] = "عدد الفواتير المعلمة"; dup["A4"].font = BOLD_FONT
+    dup["A3"] = "مبلغ الفواتير المميزة بوضوح (مفتوحة)"; dup["A3"].font = BOLD_FONT
+    dup["A4"] = "عدد الفواتير المميزة بوضوح"; dup["A4"].font = BOLD_FONT
     for rr in (3, 4):
         dup.cell(row=rr, column=2).fill = blue
         dup.cell(row=rr, column=2).border = BORDER
@@ -545,7 +545,7 @@ def build(output: Path) -> Path:
     chk.column_dimensions["B"].width = 22
     chk.column_dimensions["C"].width = 22
     style_title(chk, "A1:C1", "فحوصات صفر الفرق — SAMPLE")
-    header_row(chk, 2, ["الفحص", "الفرق (يجب أن يكون صفراً)", "النتيجة"])
+    header_row(chk, 2, ["الفحص", "الفرق (يجب أن يكون صفرا)", "النتيجة"])
     checks = [
         ("إجمالي الصافي المفتوح − مجموع فئات التأخير",
          f"='تقرير'!B3-SUM('تقرير'!B{bucket_first}:B{bucket_last})"),
@@ -567,7 +567,7 @@ def build(output: Path) -> Path:
         ("تحتاج مراجعة تقرير − مجموعها من إدخال",
          f"='تقرير'!B12-SUMIFS('إدخال'!I{FIRST_ROW}:I{LAST_ROW},'إدخال'!I{FIRST_ROW}:I{LAST_ROW},\">0\",'إدخال'!AC{FIRST_ROW}:AC{LAST_ROW},\"تحتاج مراجعة\")"),
         ("فرق تسوية الكشف المعدل (SAMPLE يجب صفر)", "='تسوية الكشف'!B7"),
-        ("عدد المعلمة تكرار تقرير − شيت مخاطر التكرار", "='تقرير'!C13-'مخاطر التكرار'!B4"),
+        ("عدد المميزة بوضوح تكرار تقرير − شيت مخاطر التكرار", "='تقرير'!C13-'مخاطر التكرار'!B4"),
     ]
     r = 3
     for label, formula in checks:

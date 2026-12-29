@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>متابعة أعمار مستحقات الموردين | Supplier Payables Aging Tracker</title>
-<meta name="description" content="أداة عربية للاستخدام الحقيقي لمتابعة فواتير الموردين وأعمار الاستحقاق وأولوية السداد — تبدأ فارغة، وبيانات SAMPLE اختيارية ومُعلَمة.">
+<meta name="description" content="أداة عربية للاستخدام الحقيقي لمتابعة فواتير الموردين وأعمار الاستحقاق وأولوية السداد — تبدأ فارغة، وبيانات SAMPLE اختيارية ومميزة بوضوح.">
 <style>
 :root{
   --teal:#062e2b; --teal2:#0c5a52; --teal-soft:#e9efe6; --ink:#1c2420; --muted:#64706a;
@@ -153,6 +153,37 @@ html[data-theme="dark"] .bar-track{background:#24423b}
 .match-reasons{display:block;font-size:.82rem;color:var(--muted);white-space:normal;max-width:230px}
 .risk-high{color:var(--red);font-weight:700}
 @media print{html[data-theme="dark"]{--ink:#000;--muted:#444;--line:#999;--bg:#fff;--card:#fff}html[data-theme="dark"] table,html[data-theme="dark"] .kpi{background:#fff}}
+
+/* wording/visual polish 29/12/2026: readable sizes, 44px touch, no page overflow */
+body{font-size:16px;line-height:1.7}
+button,input,select,textarea{min-height:44px}
+input[type="checkbox"],input[type="radio"]{min-height:auto;width:20px;height:20px}
+.btn.small,button.small{min-height:44px;padding-block:8px}
+.badge,.pill{font-size:13px;padding-block:3px;line-height:1.5}
+.field label,label{font-size:14px}
+.kpi .label,.kpi .hint,.kpi .sub,.hint,.sub,small{font-size:13.5px}
+table{font-size:14.5px}
+td{white-space:normal;overflow-wrap:anywhere}
+th{white-space:nowrap}
+.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.table-wrap,.table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bar-row>*{min-width:0;overflow-wrap:anywhere}
+h1,h2,h3{overflow-wrap:break-word}
+img,svg{max-width:100%}
+@media (max-width:640px){
+ .wrap{padding-inline:12px}
+ header.hero,.hero{padding-inline:16px}
+ h1{font-size:clamp(24px,7.5vw,32px);line-height:1.35}
+ .kpi{padding:14px}
+ .panel,.card,form.crud{padding:16px}
+}
+@media (max-width:390px){
+ .wrap{padding-inline:10px}
+ button,input,select,textarea{font-size:16px}
+}
+:root{--muted:#55645c}
+.hero h1{font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:800}
+.eyebrow{font-size:.85rem}
 </style>
 </head>
 <body>
@@ -160,7 +191,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   <header class="hero">
     <span class="badge">استخدام حقيقي — يبدأ فارغا · SAMPLE اختياري</span><div class="eyebrow">PAYABLES LEDGER · AGING · PRIORITY</div>
     <h1>متابعة أعمار مستحقات الموردين</h1>
-    <p>Supplier Payables Aging Tracker — تتبع فواتير الموردين، الاستقطاع، الصافي المستحق، أيام التأخير، فئات التأخير، أولوية السداد، خطة دفعات السداد، أسباب الحجز/النزاع، مطابقة كشف المورد، ونسخ أعمار المستحقات، والدفعات المقدمة وتخصيصها، واعتماد الدفع بفصل المعد عن المعتمد، وخصم تعجيل السداد، والمطابقة الثلاثية مع أمر الشراء وإذن الاستلام، وكشف مخاطر تكرار الفواتير، وبنود تسوية كشف المورد. <strong>الإصدار 5 — 29/12/2026</strong>. يبدأ التطبيق فارغا لبياناتك الفعلية؛ بيانات SAMPLE اختيارية ومُعلَمة بوضوح. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزل نسخة JSON احتياطية بانتظام.</p>
+    <p>Supplier Payables Aging Tracker — تتبع فواتير الموردين والاستقطاع والصافي المستحق وأيام التأخير وأولوية السداد. يشمل خطة السداد وأسباب الحجز أو النزاع ومطابقة كشف المورد والدفعات المقدمة وتخصيصها. ويشمل أيضا اعتماد الدفع بفصل المعد عن المعتمد، وخصم تعجيل السداد، والمطابقة الثلاثية مع أمر الشراء وإذن الاستلام، وكشف مخاطر تكرار الفواتير، وبنود تسوية كشف المورد، وصورا محفوظة من أعمار المستحقات للمقارنة. <strong>الإصدار 5 — 29/12/2026</strong>. يبدأ التطبيق فارغا لبياناتك الفعلية؛ بيانات SAMPLE اختيارية ومميزة بوضوح بوضوح. بياناتك محلية في متصفحك فقط وغير مضمونة الحفظ — نزل نسخة JSON احتياطية بانتظام.</p>
   </header>
 
   <p class="no-print" style="text-align:left"><button type="button" class="secondary" id="themeBtn" aria-pressed="false">الوضع الليلي</button></p>
@@ -175,7 +206,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
     <div class="kpi warn"><div class="label">خصم تعجيل متاح</div><div class="value" id="kpiDisc">—</div><div class="hint" id="kpiDiscHint">ينتهي خلال 7 أيام</div></div>
     <div class="kpi warn"><div class="label">دفعات بانتظار الاعتماد</div><div class="value" id="kpiProp">—</div><div class="hint" id="kpiPropHint">مقترحات لم تعتمد بعد</div></div>
     <div class="kpi warn"><div class="label">فواتير تحتاج مراجعة المطابقة الثلاثية</div><div class="value" id="kpiMatch">—</div><div class="hint" id="kpiMatchHint">تخرج من خطة السداد والتخصيص</div></div>
-    <div class="kpi danger"><div class="label">مخاطر تكرار فواتير</div><div class="value" id="kpiDup">—</div><div class="hint" id="kpiDupHint">أزواج محتملة تحتاج فحص</div></div>
+    <div class="kpi danger"><div class="label">مخاطر تكرار فواتير</div><div class="value" id="kpiDup">—</div><div class="hint" id="kpiDupHint">حالات تكرار محتملة تحتاج إلى فحص</div></div>
   </section>
 
 
@@ -187,7 +218,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   <section class="panel no-print" aria-labelledby="controlsTitle">
     <h2 id="controlsTitle">التحكم والبحث</h2>
     <div class="toolbar">
-      <div class="field"><label for="asOf">حتى تاريخ (As-of)</label><input type="date" id="asOf"></div>
+      <div class="field"><label for="asOf">حتى تاريخ (تاريخ الحساب)</label><input type="date" id="asOf"></div>
       <div class="field" style="flex:1 1 220px"><label for="search">بحث (مورد / رقم فاتورة / ملاحظة)</label><input type="search" id="search" placeholder="اكتب للبحث…"></div>
       <div class="field"><label for="bucketFilter">فئة التأخير</label>
         <select id="bucketFilter">
@@ -205,7 +236,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
         <select id="priorityFilter"><option value="all">كل الأولويات</option><option value="urgent">عاجلة</option><option value="medium">متوسطة</option><option value="normal">عادية</option><option value="none">مسددة</option></select>
       </div>
       <div class="field"><label for="statusFilter">الحالة</label>
-        <select id="statusFilter"><option value="all">كل الحالات</option><option>متأخرة</option><option>مستحقة قريباً</option><option>مسددة جزئيا</option><option>مفتوحة</option><option>مسددة كليا</option></select>
+        <select id="statusFilter"><option value="all">كل الحالات</option><option>متأخرة</option><option>مستحقة قريبا</option><option>مسددة جزئيا</option><option>مفتوحة</option><option>مسددة كليا</option></select>
       </div>
       <div class="field"><label for="holdFilter">الحجز / النزاع</label>
         <select id="holdFilter"><option value="all">الكل</option><option value="held">محجوزة فقط</option><option value="free">غير محجوزة</option></select>
@@ -235,18 +266,18 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   <section class="panel no-print" id="guidePanel" aria-labelledby="guideTitle" hidden>
     <h2 id="guideTitle">دليل الاستخدام — سير العمل الحقيقي خطوة بخطوة</h2>
     <ol>
-      <li><strong>ابدأ فارغا:</strong> التطبيق يفتح بدون بيانات. أضف فواتير مورديك من النموذج، أو استوردها من Excel/CSV. بيانات SAMPLE اختيارية للتجربة فقط ومُعلَمة، وتحميلها يستبدل الحالية بعد تأكيد.</li>
+      <li><strong>ابدأ فارغا:</strong> التطبيق يفتح بدون بيانات. أضف فواتير مورديك من النموذج، أو استوردها من Excel/CSV. بيانات SAMPLE اختيارية للتجربة فقط ومميزة بوضوح، وتحميلها يستبدل الحالية بعد تأكيد.</li>
       <li><strong>إدخال الفاتورة:</strong> المورد ورقم الفاتورة والتاريخان والمبلغ إلزامية. الصافي = المبلغ − الاستقطاع − المسدد. لا يتكرر نفس المورد + رقم الفاتورة، ولا يكون المسدد أكبر من المستحق بعد الاستقطاع.</li>
-      <li><strong>الأعمار والأولوية:</strong> غير «حتى تاريخ» لترى الأعمار كما في أي يوم. الفئات والأولوية (عاجلة/متوسطة/عادية) تُحسب تلقائيا من أيام التأخير والصافي.</li>
-      <li><strong>الحجز/النزاع وخطة السداد:</strong> سجل سبب الحجز (فرق سعر/كمية/مستندات/جودة/اعتماد) فتخرج الفاتورة من خطة سداد 7 أيام حتى يُحل النزاع. حدد تاريخ السداد المخطط لتدخل الخطة.</li>
+      <li><strong>الأعمار والأولوية:</strong> غير «حتى تاريخ» لترى الأعمار كما في أي يوم. الفئات والأولوية (عاجلة/متوسطة/عادية) تحسب تلقائيا من أيام التأخير والصافي.</li>
+      <li><strong>الحجز/النزاع وخطة السداد:</strong> سجل سبب الحجز (فرق سعر/كمية/مستندات/جودة/اعتماد) فتخرج الفاتورة من خطة سداد 7 أيام حتى يحل النزاع. حدد تاريخ السداد المخطط لتدخل الخطة.</li>
       <li><strong>مطابقة كشف المورد:</strong> اختر المورد وأدخل رصيد كشفه؛ الفرق يعني غالبا فاتورة أو سدادا أو استقطاعا غير مسجل عند أحد الطرفين.</li>
-      <li><strong>الاستيراد:</strong> Excel (.xlsx/.xls) أو CSV بعناوين عربية أو إنجليزية (المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ، المسدد، نسبة الاستقطاع، ملاحظات، سبب الحجز، تاريخ السداد المخطط). اكتب التاريخ يوم/شهر/سنة مثل 31/12/2026، ويقبل التطبيق أيضا 2026-12-31 وتواريخ Excel الحقيقية. التواريخ تظهر في التطبيق والتقارير بصيغة يوم/شهر/سنة. تظهر معاينة وأخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تُتخطى.</li>
+      <li><strong>الاستيراد:</strong> Excel (.xlsx/.xls) أو CSV بعناوين عربية أو إنجليزية (المورد، رقم الفاتورة، تاريخ الفاتورة، تاريخ الاستحقاق، المبلغ، المسدد، نسبة الاستقطاع، ملاحظات، سبب الحجز، تاريخ السداد المخطط). اكتب التاريخ يوم/شهر/سنة مثل 31/12/2026، ويقبل التطبيق أيضا صيغة سنة-شهر-يوم وتواريخ Excel الحقيقية. التواريخ تظهر في التطبيق والتقارير بصيغة يوم/شهر/سنة. تظهر معاينة وأخطاء مرقمة بالصف قبل التطبيق، والصفوف الخاطئة تتخطى.</li>
       <li><strong>التصدير والطباعة:</strong> Excel منسق (ملخص/فواتير/موردون/فئات)، أو CSV، أو طباعة تقرير A4 أفقي.</li>
-      <li><strong>الدفعات المقدمة:</strong> سجل الدفعة بالمورد والتاريخ والمرجع وطريقة الدفع، ثم خصصها يدويا لفاتورة أو تلقائيا على الأقدم استحقاقا غير المحجوز لنفس المورد. الباقي يفضل رصيدا غير مخصص ولا يخصم مرتين.</li>
-      <li><strong>اعتماد الدفع:</strong> المعد يجهز مقترح دفعة بمبلغ وخصم وطريقة ومرجع، والمعتمد شخص مختلف يوافق او يرفض بسبب. لا ينفذ السداد الا بعد الاعتماد، وعند التنفيذ يوزع على الأقدم غير المحجوز ويمنع تجاوز الصافي.</li>
-      <li><strong>خصم تعجيل السداد:</strong> ادخل نسبة الخصم وتاريخ انتهائه في الفاتورة. الخصم المتاح يظهر قبل انتهائه، والخصم المأخوذ في مقترح معتمد منفذ يخفض الصافي من غير ان يكون نقدا مدفوعا.</li>
-      <li><strong>المطابقة الثلاثية:</strong> ادخل رقم أمر الشراء وإذن الاستلام والكميات المطلوبة والمستلمة والمفوترة وسعر وحدة أمر الشراء وسعر وحدة الفاتورة. بدون اي بيانات مطابقة تكون الفاتورة «غير مفحوصة» ولا تتعطل. لو البيانات ناقصة او الكمية المفوترة أكبر من المستلمة او فرق السعر أكبر من 1% تصبح «تحتاج مراجعة» وتخرج من خطة السداد ومن تخصيص الدفعات المقدمة ومن تنفيذ مقترحات الدفع حتى تتصحح.</li>
-      <li><strong>مخاطر التكرار:</strong> يفحص التطبيق الفواتير المتشابهة بعد توحيد رقم الفاتورة (حذف المسافات والعلامات وبادئة INV والاصفار الاولى): نفس المورد والرقم خطر عال، ونفس المورد والمبلغ والتاريخ القريب يحتاج مراجعة، ونفس الرقم والمبلغ عند موردين مختلفين خطر اقل. لا حذف ولا حظر تلقائي، الفحص والقرار لك.</li>
+      <li><strong>الدفعات المقدمة:</strong> سجل الدفعة بالمورد والتاريخ والمرجع وطريقة الدفع، ثم خصصها يدويا لفاتورة أو تلقائيا على الأقدم استحقاقا غير المحجوز لنفس المورد. الباقي يبقى رصيدا غير مخصص ولا يخصم مرتين.</li>
+      <li><strong>اعتماد الدفع:</strong> المعد (من يجهز المقترح) يجهز مقترح دفعة بمبلغ وخصم وطريقة ومرجع، والمعتمد شخص مختلف يوافق أو يرفض بسبب. لا ينفذ السداد إلا بعد الاعتماد، وعند التنفيذ يوزع على الأقدم غير المحجوز ويمنع تجاوز الصافي.</li>
+      <li><strong>خصم تعجيل السداد:</strong> أدخل نسبة الخصم وتاريخ انتهائه في الفاتورة. الخصم المتاح يظهر قبل انتهائه، والخصم المأخوذ في مقترح معتمد منفذ يخفض الصافي من غير ان يكون نقدا مدفوعا.</li>
+      <li><strong>المطابقة الثلاثية:</strong> أدخل رقم أمر الشراء وإذن الاستلام والكميات المطلوبة والمستلمة والمفوترة وسعر وحدة أمر الشراء وسعر وحدة الفاتورة. بدون أي بيانات مطابقة تكون الفاتورة «غير مفحوصة» ولا تتعطل. لو البيانات ناقصة او الكمية المفوترة أكبر من المستلمة او فرق السعر أكبر من 1% تصبح «تحتاج مراجعة» وتخرج من خطة السداد ومن تخصيص الدفعات المقدمة ومن تنفيذ مقترحات الدفع حتى يتم تصحيحها.</li>
+      <li><strong>مخاطر التكرار:</strong> يفحص التطبيق الفواتير المتشابهة بعد توحيد رقم الفاتورة (حذف المسافات والعلامات وبادئة INV والأصفار الأولى): نفس المورد والرقم خطر عال، ونفس المورد والمبلغ والتاريخ القريب يحتاج مراجعة، ونفس الرقم والمبلغ عند موردين مختلفين خطر أقل. لا حذف ولا حظر تلقائي، الفحص والقرار لك.</li>
       <li><strong>بنود تسوية الكشف:</strong> سجل بنود التسوية بمبلغ بالزائد أو الناقص يضاف إلى رصيد الكشف ومسؤول وتاريخ متابعة وحالة. رصيد الكشف المعدل = رصيد الكشف + مجموع البنود المفتوحة، ويقارن بالصافي المسجل في التطبيق.</li>
       <li><strong>النسخ الاحتياطي:</strong> البيانات محلية في متصفحك فقط (localStorage) وغير مضمونة — نزل نسخة JSON بانتظام، واستعدها من «استعادة JSON». المسح الكلي يطلب تأكيدا مزدوجا وكتابة «مسح».</li>
     </ol>
@@ -291,11 +322,11 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   </section>
 
   <section class="panel" aria-labelledby="v2Title">
-    <h2 id="v2Title">خطة السداد ومطابقة كشف المورد ونسخ أعمار المستحقات</h2>
+    <h2 id="v2Title">خطة السداد ومطابقة كشف المورد وصور أعمار المستحقات المحفوظة</h2>
     <div class="toolbar">
       <div class="field" style="flex:1 1 240px"><label for="stmtSupplier">المورد لمطابقة الكشف</label><select id="stmtSupplier"></select></div>
       <div class="field"><label for="stmtBalance">رصيد كشف المورد</label><input type="number" id="stmtBalance" step="0.01" placeholder="0.00"></div>
-      <button type="button" id="snapshotBtn" class="secondary">حفظ نسخة أعمار المستحقات اليوم</button>
+      <button type="button" id="snapshotBtn" class="secondary">حفظ صورة من أعمار المستحقات اليوم</button>
     </div>
     <p id="stmtResult" role="status" aria-live="polite"></p>
     <h3>بنود تسوية كشف المورد المختار</h3>
@@ -312,10 +343,10 @@ html[data-theme="dark"] .bar-track{background:#24423b}
       <button type="button" id="stmtItemAddBtn" class="secondary">إضافة بند تسوية</button>
     </div>
     <div id="stmtItemList" class="muted"></div>
-    <p class="muted">المعادلة: رصيد الكشف المعدل = رصيد الكشف + مجموع بنود التسوية المفتوحة بالمبالغ بالزائد أو الناقص. قارنه بالصافي المسجل في التطبيق، واغلق البند بعد حله فلا يدخل المعادلة.</p>
+    <p class="muted">المعادلة: رصيد الكشف المعدل = رصيد الكشف + مجموع بنود التسوية المفتوحة بالمبالغ بالزائد أو الناقص. قارنه بالصافي المسجل في التطبيق، وأغلق البند بعد حله فلا يدخل المعادلة.</p>
     <p id="runResult" class="muted"></p>
     <div id="snapshotList" class="muted"></div>
-    <p class="muted">خطة السداد تشمل فقط الفواتير المفتوحة غير المحجوزة التي لها تاريخ سداد مخطط من «حتى تاريخ» وحتى 7 أيام بعده. نسخ أعمار المستحقات تُحفظ محليا في متصفحك لمقارنة الاتجاه.</p>
+    <p class="muted">خطة السداد تشمل فقط الفواتير المفتوحة غير المحجوزة التي لها تاريخ سداد مخطط من «حتى تاريخ» وحتى 7 أيام بعده. صور أعمار المستحقات تحفظ محليا في متصفحك لمقارنة الاتجاه.</p>
   </section>
 
   <section class="panel no-print" aria-labelledby="v4Title">
@@ -342,7 +373,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
       <div class="field wide"><label for="propSupplier">المورد</label><input id="propSupplier" placeholder="اسم المورد"></div>
       <div class="field"><label for="propDate">تاريخ الدفع</label><input type="date" id="propDate"></div>
       <div class="field"><label for="propAmount">النقد المدفوع فعلا</label><input type="number" id="propAmount" min="0" step="0.01"></div>
-      <div class="field"><label for="propDiscount">خصم تعجيل ماخوذ</label><input type="number" id="propDiscount" min="0" step="0.01" value="0"></div>
+      <div class="field"><label for="propDiscount">خصم تعجيل مأخوذ</label><input type="number" id="propDiscount" min="0" step="0.01" value="0"></div>
       <div class="field"><label for="propMethod">الطريقة</label><select id="propMethod"><option>تحويل بنكي</option><option>نقدي</option><option>شيك</option><option>أخرى</option></select></div>
       <div class="field"><label for="propRef">المرجع</label><input id="propRef"></div>
       <div class="field"><label for="propBy">المعد</label><input id="propBy" placeholder="اسم المعد"></div>
@@ -359,7 +390,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
   <section class="panel" aria-labelledby="dupTitle">
     <h2 id="dupTitle">مخاطر تكرار الفواتير</h2>
     <div id="dupList" class="muted"></div>
-    <p class="muted">فحص تنبيهي فقط: لا حذف ولا حظر تلقائي. راجع اصل الفاتورة وأمر الشراء وإذن الاستلام قبل السداد.</p>
+    <p class="muted">فحص تنبيهي فقط: لا حذف ولا حظر تلقائي. راجع أصل الفاتورة وأمر الشراء وإذن الاستلام قبل السداد.</p>
   </section>
   <section class="panel" aria-labelledby="tableTitle">
     <h2 id="tableTitle">فواتير الموردين</h2>
@@ -381,7 +412,7 @@ html[data-theme="dark"] .bar-track{background:#24423b}
 
   <footer>
     مشروع محفظة/تعلم (Portfolio / learning project) — أحمد عزت أحمد (Ahmed Ezzat Ahmed)، محاسب: تقارير مالية وP&amp;L وتسوية إيرادات، Microsoft 365 Excel.
-    الإصدار 5 — 29/12/2026. بيانات SAMPLE اختيارية ومُعلَمة ولا تمثل أي شركة حقيقية. تُحفظ بياناتك محليا في متصفحك (localStorage) ولا تُرسل لأي خادم، والحفظ المحلي غير مضمون — احتفظ بنسخة JSON احتياطية.
+    الإصدار 5 — 29/12/2026. بيانات SAMPLE اختيارية ومميزة بوضوح ولا تمثل أي شركة حقيقية. تحفظ بياناتك محليا في متصفحك (localStorage) ولا ترسل لأي خادم، والحفظ المحلي غير مضمون — احتفظ بنسخة JSON احتياطية.
   </footer>
 </div>
 
@@ -445,7 +476,7 @@ function invoiceStatus(invoice, asOf){
   var d = daysOverdue(invoice, asOf);
   if(d > 0) return "متأخرة";
   if((Number(invoice.paid)||0) > 0) return "مسددة جزئيا";
-  if(d >= -7) return "مستحقة قريباً";
+  if(d >= -7) return "مستحقة قريبا";
   return "مفتوحة";
 }
 var HOLD_LABELS={none:"بدون حجز",price:"فرق سعر",qty:"فرق كمية / استلام",docs:"مستندات ناقصة",quality:"مشكلة جودة أو مرتجع",approval:"بانتظار اعتماد",other:"سبب آخر"};
@@ -462,9 +493,9 @@ function threeWayMatch(inv, priceTolPct){
   var reasons=[], qtyVariance=0, priceVariancePct=0, priceVarianceAmount=0;
   if(!poRef) reasons.push("أمر الشراء غير مسجل");
   if(!receiptRef) reasons.push("إذن الاستلام غير مسجل");
-  if((received==null)!==(invoiced==null)) reasons.push("كمية الاستلام او الفوترة ناقصة");
+  if((received==null)!==(invoiced==null)) reasons.push("كمية الاستلام أو الفوترة ناقصة");
   if(received!=null&&invoiced!=null&&invoiced>received){ qtyVariance=round2(invoiced-received); reasons.push("الكمية المفوترة أكبر من المستلمة بمقدار "+qtyVariance); }
-  if((poPrice==null)!==(invPrice==null)) reasons.push("سعر أمر الشراء او الفاتورة ناقص");
+  if((poPrice==null)!==(invPrice==null)) reasons.push("سعر أمر الشراء أو الفاتورة ناقص");
   if(poPrice!=null&&invPrice!=null&&poPrice>0){
     priceVariancePct=round2(Math.abs(invPrice-poPrice)/poPrice*100);
     priceVarianceAmount=round2((invPrice-poPrice)*(invoiced!=null&&invoiced>0?invoiced:1));
@@ -649,13 +680,13 @@ function validateProposal(invoices,p){
 function approveProposal(p,approver){
   if(p.status!=="draft")return {ok:false,error:"المقترح ليس بانتظار الاعتماد"};
   if(!String(approver||"").trim())return {ok:false,error:"اسم المعتمد مطلوب"};
-  if(String(approver).trim().toLowerCase()===String(p.preparedBy).trim().toLowerCase())return {ok:false,error:"المعتمد يجب ان يختلف عن المعد"};
+  if(String(approver).trim().toLowerCase()===String(p.preparedBy).trim().toLowerCase())return {ok:false,error:"المعتمد يجب أن يختلف عن المعد"};
   p.status="approved"; p.approvedBy=String(approver).trim(); return {ok:true};
 }
 function rejectProposal(p,approver,reason){
   if(p.status!=="draft")return {ok:false,error:"المقترح ليس بانتظار الاعتماد"};
   if(!String(approver||"").trim())return {ok:false,error:"اسم المعتمد مطلوب"};
-  if(String(approver).trim().toLowerCase()===String(p.preparedBy).trim().toLowerCase())return {ok:false,error:"المعتمد يجب ان يختلف عن المعد"};
+  if(String(approver).trim().toLowerCase()===String(p.preparedBy).trim().toLowerCase())return {ok:false,error:"المعتمد يجب أن يختلف عن المعد"};
   if(!String(reason||"").trim())return {ok:false,error:"سبب الرفض مطلوب"};
   p.status="rejected"; p.approvedBy=String(approver).trim(); p.rejectReason=String(reason).trim(); return {ok:true};
 }
@@ -910,7 +941,7 @@ function buildExcelXml(invoices,asOf,advances,proposals,statementItems){
       ["حتى تاريخ",xDate(asOf)],["إجمالي الصافي المستحق",k.totalNet],["المبلغ المتأخر",k.overdueAmount],
       ["يستحق خلال 7 أيام",k.dueNext7],["فواتير مفتوحة",k.openCount],
       ["محجوزة / متنازع عليها",k.heldAmount],["خطة سداد 7 أيام",k.paymentRun7],["فواتير تحتاج مراجعة المطابقة الثلاثية",k.matchReviewAmount],
-      ["عدد الفواتير التي تحتاج مراجعة",k.matchReviewCount],["فواتير مكررة محتملة (عدد الأزواج)",k.duplicateRiskCount],
+      ["عدد الفواتير التي تحتاج مراجعة",k.matchReviewCount],["فواتير مكررة محتملة (عدد الحالات)",k.duplicateRiskCount],
       ["المبلغ المعرض للتكرار",k.duplicateRiskAmount]]},
     {name:"الفواتير",headers:["المورد","رقم الفاتورة","تاريخ الفاتورة","تاريخ الاستحقاق","المبلغ","المسدد","نسبة الاستقطاع","قيمة الاستقطاع","الصافي المستحق","أيام التأخير","فئة التأخير","الأولوية","الحالة","سبب الحجز","تاريخ السداد المخطط","نسبة خصم التعجيل","تاريخ انتهاء الخصم","الخصم المأخوذ","رقم أمر الشراء","رقم إذن الاستلام","الكمية المطلوبة","الكمية المستلمة","الكمية المفوترة","سعر وحدة أمر الشراء","سعر وحدة الفاتورة","ملاحظات"],
      rows:invoices.map(function(i){return [i.supplier,i.invoiceNo,xDate(i.invoiceDate),xDate(i.dueDate),Number(i.amount),Number(i.paid),Number(i.withholdingRate),
@@ -1007,8 +1038,8 @@ if(typeof document!=="undefined"){
     var advUn=advances.reduce(function(t,a){return t+advanceUnallocated(a);},0), ds=discountSummary(invoices,date), pend=proposals.filter(function(x){return x.status==="draft";});
     $("kpiAdv").textContent=fmt(advUn); $("kpiAdvHint").textContent=advances.filter(function(a){return advanceUnallocated(a)>0;}).length+" دفعة بها رصيد غير مخصص";
     $("kpiDisc").textContent=fmt(ds.amount); $("kpiDiscHint").textContent=ds.count+" فاتورة · ينتهي خلال 7 أيام "+fmt(ds.expiring7);
-    $("kpiMatch").textContent=fmt(k.matchReviewAmount); $("kpiMatchHint").textContent=k.matchReviewCount+" فاتورة خارج خطة السداد والتخصيص حتى تتصحح";
-    $("kpiDup").textContent=String(k.duplicateRiskCount); $("kpiDupHint").textContent="أزواج محتملة — المبلغ المعرض للتكرار "+fmt(k.duplicateRiskAmount);
+    $("kpiMatch").textContent=fmt(k.matchReviewAmount); $("kpiMatchHint").textContent=k.matchReviewCount+" فاتورة خارج خطة السداد والتخصيص حتى يتم تصحيحها";
+    $("kpiDup").textContent=String(k.duplicateRiskCount); $("kpiDupHint").textContent="حالات محتملة — المبلغ المعرض للتكرار "+fmt(k.duplicateRiskAmount);
     renderDuplicates();
     $("kpiProp").textContent=fmt(pend.reduce(function(t,x){return t+Number(x.amount||0);},0)); $("kpiPropHint").textContent=pend.length+" مقترح بانتظار الاعتماد";
     renderV2(date,k); renderV4(date);
@@ -1062,14 +1093,14 @@ if(typeof document!=="undefined"){
         +(rec.matched?" ✓ مطابق بعد التسوية":" ✗ يحتاج متابعة")
         +" — بنود مفتوحة "+rec.openCount+" منها متأخرة المتابعة "+rec.overdueCount+" ومغلقة "+rec.doneCount
         +(rec.matched&&rec.overdueCount===0?" — قائمة الفحص سليمة":" — راجع البنود المفتوحة والمتأخرة قبل الاعتماد");
-    } else $("stmtResult").textContent=suppliers.length?"اختر موردا وادخل رصيد كشفه لمقارنته بالصافي المسجل في التطبيق المفتوح وبنود التسوية.":"لا توجد مستحقات مفتوحة للمطابقة.";
+    } else $("stmtResult").textContent=suppliers.length?"اختر موردا وأدخل رصيد كشفه لمقارنته بالصافي المسجل في التطبيق المفتوح وبنود التسوية.":"لا توجد مستحقات مفتوحة للمطابقة.";
     renderStatementItems(sel.value,date);
     var run=paymentRun(invoices,date,7);
     $("runResult").textContent="خطة سداد 7 أيام: "+run.count+" فاتورة بإجمالي "+fmt(run.amount)+(run.items.length?" — "+run.items.map(function(inv){return inv.invoiceNo+" ("+fmtDate(inv.plannedDate)+": "+fmt(netDue(inv))+")";}).join("، "):"");
-    if(!snapshots.length){ $("snapshotList").textContent="لا توجد نسخ أعمار محفوظة بعد."; }
+    if(!snapshots.length){ $("snapshotList").textContent="لا توجد صور محفوظة من أعمار المستحقات بعد."; }
     else{
       var last=snapshots[snapshots.length-1], prev=snapshots.length>1?snapshots[snapshots.length-2]:null, d=snapshotDelta(last,prev);
-      $("snapshotList").textContent="آخر نسخة أعمار "+fmtDate(last.date)+": إجمالي "+fmt(last.totalNet)+"، متأخر "+fmt(last.overdueAmount)+"، محجوز "+fmt(last.heldAmount)+", مفتوحة "+last.openCount+(d?(" — التغير عن النسخة السابقة: إجمالي "+fmt(d.totalNet)+"، متأخر "+fmt(d.overdueAmount)+"، محجوز "+fmt(d.heldAmount)):"")+" ("+snapshots.length+" نسخة محفوظة محليا)";
+      $("snapshotList").textContent="آخر صورة محفوظة من أعمار المستحقات "+fmtDate(last.date)+": إجمالي "+fmt(last.totalNet)+"، متأخر "+fmt(last.overdueAmount)+"، محجوز "+fmt(last.heldAmount)+", مفتوحة "+last.openCount+(d?(" — التغير عن الصورة السابقة: إجمالي "+fmt(d.totalNet)+"، متأخر "+fmt(d.overdueAmount)+"، محجوز "+fmt(d.heldAmount)):"")+" ("+snapshots.length+" نسخة محفوظة محليا)";
     }
   }
 
@@ -1190,7 +1221,7 @@ if(typeof document!=="undefined"){
     }
     if(delId){
       var target=invoices.find(function(x){return x.id===delId;});
-      if(target && allocations.some(function(a){return a.invoiceId===target.id;})){ setMsg("لا تحذف فاتورة خصصت لها دفعة مقدمة حتى لا ينكسر التتبع."); return; }
+      if(target && allocations.some(function(a){return a.invoiceId===target.id;})){ setMsg("لا يمكن حذف فاتورة تم تخصيص دفعة مقدمة لها حتى لا ينقطع التتبع."); return; }
       if(target && window.confirm("حذف فاتورة "+target.invoiceNo+" للمورد "+target.supplier+"؟")){
         invoices=invoices.filter(function(x){return x.id!==delId;});
         save(); render(); setMsg("تم حذف الفاتورة.");
@@ -1227,7 +1258,7 @@ if(typeof document!=="undefined"){
     file.text().then(function(text){
       var data; try{ data=JSON.parse(text); }catch(err){ setMsg("ملف JSON غير صالح."); return; }
       var v=validateBackup(data);
-      if(!v.ok){ setMsg("لم يتم الاستعادة: "+v.errors.slice(0,5).join("؛ ")); return; }
+      if(!v.ok){ setMsg("لم تتم الاستعادة: "+v.errors.slice(0,5).join("؛ ")); return; }
       if(!window.confirm("استعادة نسخة احتياطية فيها "+v.invoices.length+" فاتورة واستبدال البيانات الحالية؟")) return;
       invoices=v.invoices; snapshots=v.snapshots; advances=v.advances||[]; proposals=v.proposals||[]; allocations=v.allocations||[]; statementItems=v.statementItems||[]; save(); saveSnapshots(); resetForm(); render();
       setMsg("تمت استعادة النسخة الاحتياطية: "+invoices.length+" فاتورة.");
@@ -1331,7 +1362,7 @@ if(typeof document!=="undefined"){
     var errs=result.errors||[], first=result.invoices.slice(0,10);
     $("importPreview").innerHTML='<section class="panel"><h2>معاينة الاستيراد — '+esc(fileName)+'</h2>'
       +'<p>فواتير صالحة: <strong>'+result.invoices.length+'</strong> · أخطاء: <strong>'+errs.length+'</strong></p>'
-      +(errs.length?'<div class="rule"><strong>الأخطاء المرقمة (هذه الصفوف ستُتخطى):</strong><ol>'
+      +(errs.length?'<div class="rule"><strong>الأخطاء المرقمة (هذه الصفوف ستتخطى):</strong><ol>'
         +errs.map(function(e){return "<li>"+esc(e)+"</li>";}).join("")+"</ol></div>":"")
       +(first.length?'<div class="table-wrap"><table><thead><tr><th>المورد</th><th>رقم الفاتورة</th><th>الاستحقاق</th><th>المبلغ</th><th>الصافي</th></tr></thead><tbody>'
         +first.map(function(i){return "<tr><td>"+esc(i.supplier)+"</td><td>"+esc(i.invoiceNo)+"</td><td class='num'>"+esc(fmtDate(i.dueDate))+"</td><td class='num'>"+fmt(i.amount)+"</td><td class='num'>"+fmt(netDue(i))+"</td></tr>";}).join("")
@@ -1399,14 +1430,14 @@ if(typeof document!=="undefined"){
   });
   $("printBtn").addEventListener("click",function(){ window.print(); });
   $("restoreBtn").addEventListener("click",function(){
-    if(!window.confirm("تحميل بيانات SAMPLE التجريبية المُعلَمة واستبدال البيانات الحالية؟ نزل نسخة JSON أولا إن احتجتها.")) return;
+    if(!window.confirm("تحميل بيانات SAMPLE التجريبية المميزة بوضوح واستبدال البيانات الحالية؟ نزل نسخة JSON أولا إن احتجتها.")) return;
     invoices=sampleInvoices(new Date()); advances=sampleAdvances(new Date()); proposals=sampleProposals(new Date()); allocations=[]; statementItems=[]; save(); resetForm(); render();
     setMsg("تم تحميل بيانات SAMPLE التجريبية (تواريخ نسبية لليوم). امسحها قبل إدخال بياناتك الفعلية.");
   });
   $("clearBtn").addEventListener("click",function(){
-    if(!window.confirm("مسح كل الفواتير والدفعات والمقترحات ونسخ أعمار المستحقات نهائيا من هذا المتصفح؟ نزل نسخة JSON أولا إن احتجتها.")) return;
+    if(!window.confirm("مسح كل الفواتير والدفعات والمقترحات والصور المحفوظة من أعمار المستحقات نهائيا من هذا المتصفح؟ نزل نسخة JSON أولا إن احتجتها.")) return;
     var typed=window.prompt("للتأكيد النهائي اكتب: مسح");
-    if(typed===null||typed.trim()!=="مسح"){ setMsg("تم إلغاء المسح — لم يُحذف شيء."); return; }
+    if(typed===null||typed.trim()!=="مسح"){ setMsg("تم إلغاء المسح — لم يحذف شيء."); return; }
     invoices=[]; snapshots=[]; advances=[]; proposals=[]; allocations=[]; statementItems=[]; save(); saveSnapshots(); resetForm(); render();
     setMsg("تم مسح كل البيانات. التطبيق فارغ وجاهز لبياناتك.");
   });
@@ -1431,7 +1462,7 @@ if(typeof document!=="undefined"){
   $("snapshotBtn").addEventListener("click",function(){
     var snap=agingSnapshot(invoices,asOf());
     snapshots=snapshots.filter(function(x){return x.date!==snap.date;}); snapshots.push(snap); saveSnapshots(); render();
-    setMsg("تم حفظ نسخة أعمار المستحقات "+fmtDate(snap.date)+" محليا.");
+    setMsg("تم حفظ صورة من أعمار المستحقات "+fmtDate(snap.date)+" محليا.");
   });
   $("asOf").value=toISODate(new Date()); $("advDate").value=toISODate(new Date()); $("propDate").value=toISODate(new Date());
   try{ applyTheme(localStorage.getItem(THEME_KEY)==="dark"?"dark":"light"); }catch(e){ applyTheme("light"); }
