@@ -184,6 +184,18 @@ img,svg{max-width:100%}
 :root{--muted:#55645c}
 .hero h1{font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-weight:800}
 .eyebrow{font-size:.85rem}
+
+/* v5.1 UI motion 2026-12-31: original lightweight NumberFlow/Motion/Magic UI/Animate UI inspired touches, no library, identity preserved */
+:root{--ease-out:cubic-bezier(.22,.9,.28,1);--ease-spring:cubic-bezier(.34,1.35,.4,1)}
+.kpi,.panel{transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out),border-color .35s var(--ease-out)}
+.kpi .value{font-variant-numeric:tabular-nums}
+button{transition:transform .25s var(--ease-out),box-shadow .25s var(--ease-out),background .25s,color .25s}
+button:active{transform:translateY(0) scale(.975)}
+:focus-visible{outline:3px solid var(--brass,#b98a2f);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.kpi:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(7,39,35,.45)}}
+html.js-motion .panel{opacity:0;transform:translateY(18px)}
+html.js-motion .panel.motion-on{opacity:1;transform:none;transition:opacity .65s var(--ease-out) var(--motion-delay,0ms),transform .65s var(--ease-out) var(--motion-delay,0ms),box-shadow .35s var(--ease-out)}
+@media(prefers-reduced-motion:reduce){html.js-motion .panel{opacity:1;transform:none}.kpi,.panel,button{transition:none}}
 </style>
 </head>
 <body>
@@ -1469,6 +1481,46 @@ if(typeof document!=="undefined"){
   load(); loadSnapshots(); resetForm(); render();
 })();
 }
+
+(function(){
+ if(typeof document==="undefined"||typeof window==="undefined") return;
+ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced) return;
+ document.documentElement.classList.add("js-motion");
+ var panels=document.querySelectorAll(".panel");
+ panels.forEach(function(el,i){el.style.setProperty("--motion-delay",Math.min(i,5)*60+"ms");});
+ if("IntersectionObserver" in window){
+   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("motion-on");io.unobserve(e.target);}});},{threshold:.08,rootMargin:"0px 0px -5% 0px"});
+   panels.forEach(function(el){io.observe(el);});
+   setTimeout(function(){panels.forEach(function(el){el.classList.add("motion-on");});},8000);
+ }else{panels.forEach(function(el){el.classList.add("motion-on");});}
+ var previous=new WeakMap(), animating=new WeakSet();
+ function parseValue(text){
+   var cleaned=String(text).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[^0-9.\-]/g,"");
+   var n=parseFloat(cleaned); return isFinite(n)?n:null;
+ }
+ function formatLike(sample,value){
+   var decimals=(String(sample).split(".")[1]||"").replace(/[^0-9]/g,"").length;
+   return value.toLocaleString("en-US",{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+ }
+ function animate(el){
+   if(animating.has(el)) return;
+   var finalText=el.textContent.trim(), target=parseValue(finalText), start=previous.get(el);
+   previous.set(el,target);
+   if(target===null||start===undefined||start===null||start===target) return;
+   animating.add(el);
+   var t0=performance.now(), duration=650;
+   function frame(now){
+     var p=Math.min(1,(now-t0)/duration), eased=1-Math.pow(1-p,3);
+     el.textContent=formatLike(finalText,start+(target-start)*eased);
+     if(p<1){requestAnimationFrame(frame);}else{el.textContent=finalText;animating.delete(el);}
+   }
+   requestAnimationFrame(frame);
+ }
+ function scan(){document.querySelectorAll(".kpi .value").forEach(animate);}
+ scan();
+ new MutationObserver(function(){scan();}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
 </script>
 
 
